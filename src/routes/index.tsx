@@ -1,24 +1,132 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState, type FormEvent } from "react";
+import { Lock, Play, Flame, Music2, Sparkles, CheckCircle2, X } from "lucide-react";
+import { useFM, type ChannelId, type Track } from "@/lib/fm-store";
+import { Checkout } from "@/components/fm/Checkout";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "ArshreeFM — Devotional, Musical & Inspirational Live Radio" },
+      { name: "description", content: "Tune into ArshreeFM's live channels, unlock premium songs from ₹21 and send dedications to loved ones." },
+      { property: "og:title", content: "ArshreeFM — Live Audio Streaming" },
+      { property: "og:description", content: "Three live channels, premium songs from ₹21 and heartfelt dedications." },
+    ],
+  }),
+  component: Home,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const icons: Record<ChannelId, typeof Flame> = { devotional: Flame, musical: Music2, inspirational: Sparkles };
+
+function Home() {
+  const fm = useFM();
+  const [buying, setBuying] = useState<Track | null>(null);
+  const activeChannel = fm.nowPlaying?.kind === "channel" ? fm.nowPlaying.channelId : null;
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="mx-auto max-w-6xl px-4 pb-32">
+      <section className="bg-glow -mx-4 px-4 pt-12 pb-10 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-accent">● On Air 24/7</p>
+        <h1 className="mt-3 text-4xl font-bold sm:text-6xl"><span className="text-royal">ArshreeFM</span></h1>
+        <p className="mx-auto mt-3 max-w-md text-muted-foreground">Royal sound for the soul — devotion, melody and inspiration, live.</p>
+      </section>
+
+      <section>
+        <h2 className="mb-4 text-xl font-bold">Live Channels</h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {fm.channels.map((c) => {
+            const Icon = icons[c.id]; const on = activeChannel === c.id;
+            return (
+              <button key={c.id} onClick={() => fm.setNowPlaying({ kind: "channel", channelId: c.id })}
+                className={`group rounded-2xl border bg-card p-5 text-left transition hover:-translate-y-0.5 ${on ? "border-primary shadow-gold" : ""}`}>
+                <div className="flex items-center justify-between">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-royal text-primary-foreground"><Icon className="h-5 w-5" /></span>
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${on ? "bg-accent text-accent-foreground" : "bg-secondary text-muted-foreground"}`}>{on ? "Playing" : "Live"}</span>
+                </div>
+                <h3 className="mt-4 text-lg font-bold">{c.name}</h3>
+                <p className="text-sm text-muted-foreground">{c.tagline}</p>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="mt-12">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+          <h2 className="text-xl font-bold">Premium Store</h2>
+          <span className="rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold text-accent">Unlock for ₹21 or more per song</span>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {fm.tracks.map((t) => {
+            const locked = t.premium && !fm.unlocked.includes(t.id);
+            return (
+              <button key={t.id} onClick={() => (locked ? setBuying(t) : fm.setNowPlaying({ kind: "track", trackId: t.id }))}
+                className="relative overflow-hidden rounded-2xl border bg-card p-4 text-left">
+                <div className={`flex items-center gap-3 ${locked ? "blur-sm" : ""}`}>
+                  <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-secondary text-primary"><Play className="h-5 w-5" /></span>
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{t.title}</p>
+                    <p className="truncate text-xs text-muted-foreground">{t.artist}</p>
+                  </div>
+                </div>
+                {locked && (
+                  <div className="absolute inset-0 flex items-center justify-center gap-2 bg-background/40 text-sm font-semibold text-primary">
+                    <Lock className="h-4 w-4" /> Unlock · ₹21+
+                  </div>
+                )}
+                {t.premium && !locked && <span className="absolute right-3 top-3 text-[10px] font-bold uppercase text-success">Unlocked</span>}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <Dedications />
+
+      {buying && (
+        <Checkout track={buying} onClose={() => setBuying(null)}
+          onPaid={(amt, m) => { fm.recordPayment(buying.id, amt, m); fm.setNowPlaying({ kind: "track", trackId: buying.id }); setBuying(null); }} />
+      )}
+    </main>
+  );
+}
+
+function Dedications() {
+  const fm = useFM();
+  const empty = { name: "", eventType: "Birthday", dedicatedTo: "", message: "", song: "" };
+  const [f, setF] = useState(empty);
+  const [ok, setOk] = useState(false);
+  const field = "w-full rounded-lg border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
+  const submit = (e: FormEvent) => { e.preventDefault(); fm.addDedication(f); setF(empty); setOk(true); };
+
+  return (
+    <section className="mt-12 rounded-2xl border bg-card p-5 sm:p-8">
+      <h2 className="text-xl font-bold">Send a Dedication</h2>
+      <p className="mb-5 text-sm text-muted-foreground">Make someone's day — we'll give them a shoutout on air.</p>
+      <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
+        <input required placeholder="Your name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className={field} />
+        <select value={f.eventType} onChange={(e) => setF({ ...f, eventType: e.target.value })} className={field}>
+          <option>Birthday</option><option>Anniversary</option><option>Other</option>
+        </select>
+        <input required placeholder="Dedicated to" value={f.dedicatedTo} onChange={(e) => setF({ ...f, dedicatedTo: e.target.value })} className={field} />
+        <select required value={f.song} onChange={(e) => setF({ ...f, song: e.target.value })} className={field}>
+          <option value="">Choose a song</option>
+          {fm.tracks.map((t) => <option key={t.id}>{t.title}</option>)}
+        </select>
+        <textarea required rows={3} placeholder="Personal message" value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} className={`${field} sm:col-span-2`} />
+        <button className="rounded-lg bg-royal py-3 font-bold text-primary-foreground sm:col-span-2">Send Dedication</button>
+      </form>
+      {ok && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm">
+          <div className="relative w-full max-w-sm rounded-2xl border bg-card p-6 text-center shadow-gold">
+            <button onClick={() => setOk(false)} aria-label="Close" className="absolute right-3 top-3 text-muted-foreground"><X className="h-5 w-5" /></button>
+            <CheckCircle2 className="mx-auto h-14 w-14 text-success" />
+            <h3 className="mt-3 text-lg font-bold">Dedication received!</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Keep listening — your shoutout may be next on air.</p>
+            <button onClick={() => setOk(false)} className="mt-5 w-full rounded-lg bg-primary py-2.5 font-semibold text-primary-foreground">Wonderful</button>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }

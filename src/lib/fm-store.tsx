@@ -1,0 +1,89 @@
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+
+export type ChannelId = "devotional" | "musical" | "inspirational";
+export type Channel = { id: ChannelId; name: string; tagline: string; youtubeId: string; mp3Url: string };
+export type Track = { id: string; title: string; artist: string; url: string; premium: boolean };
+export type Dedication = {
+  id: string; name: string; eventType: string; dedicatedTo: string; message: string; song: string;
+  status: "Pending" | "Approved" | "Played"; createdAt: number;
+};
+export type Payment = { id: string; trackId: string; trackTitle: string; amount: number; method: "Card" | "UPI"; createdAt: number };
+export type NowPlaying = { kind: "channel"; channelId: ChannelId } | { kind: "track"; trackId: string } | null;
+
+type State = {
+  channels: Channel[]; tracks: Track[]; dedications: Dedication[]; payments: Payment[];
+  unlocked: string[]; visitors: number;
+};
+
+const sh = (n: number) => `https://www.soundhelix.com/examples/mp3/SoundHelix-Song-${n}.mp3`;
+
+const initial: State = {
+  channels: [
+    { id: "devotional", name: "Devotional", tagline: "Bhajans, aartis & mantras", youtubeId: "", mp3Url: sh(1) },
+    { id: "musical", name: "Musical", tagline: "Melodies around the clock", youtubeId: "", mp3Url: sh(2) },
+    { id: "inspirational", name: "Inspirational", tagline: "Stories that lift you up", youtubeId: "", mp3Url: sh(3) },
+  ],
+  tracks: [
+    { id: "t1", title: "Morning Raga", artist: "Arshree Ensemble", url: sh(4), premium: false },
+    { id: "t2", title: "Ganga Aarti", artist: "Temple Voices", url: sh(5), premium: false },
+    { id: "t3", title: "Golden Hour", artist: "Arshree Studio", url: sh(6), premium: true },
+    { id: "t4", title: "Shiva Tandav (Live)", artist: "Royal Choir", url: sh(7), premium: true },
+    { id: "t5", title: "Rise Again", artist: "Inspire Collective", url: sh(8), premium: true },
+    { id: "t6", title: "Midnight Sitar", artist: "Arshree Ensemble", url: sh(9), premium: true },
+  ],
+  dedications: [], payments: [], unlocked: [], visitors: 0,
+};
+
+type Ctx = State & {
+  nowPlaying: NowPlaying; setNowPlaying: (n: NowPlaying) => void;
+  updateChannel: (id: ChannelId, patch: Partial<Channel>) => void;
+  addDedication: (d: Omit<Dedication, "id" | "status" | "createdAt">) => void;
+  setDedicationStatus: (id: string, status: Dedication["status"]) => void;
+  recordPayment: (trackId: string, amount: number, method: Payment["method"]) => void;
+};
+
+const FMContext = createContext<Ctx | null>(null);
+const KEY = "arshreefm-state-v1";
+
+export function FMProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<State>(initial);
+  const [nowPlaying, setNowPlaying] = useState<NowPlaying>(null);
+  const loaded = useRef(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(KEY);
+      const saved = raw ? (JSON.parse(raw) as Partial<State>) : {};
+      setState((s) => ({ ...s, ...saved, visitors: (saved.visitors ?? 0) + 1 }));
+    } catch { /* ignore */ }
+    loaded.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (loaded.current) localStorage.setItem(KEY, JSON.stringify(state));
+  }, [state]);
+
+  const value: Ctx = {
+    ...state, nowPlaying, setNowPlaying,
+    updateChannel: (id, patch) => setState((s) => ({ ...s, channels: s.channels.map((c) => (c.id === id ? { ...c, ...patch } : c)) })),
+    addDedication: (d) => setState((s) => ({ ...s, dedications: [{ ...d, id: crypto.randomUUID(), status: "Pending", createdAt: Date.now() }, ...s.dedications] })),
+    setDedicationStatus: (id, status) => setState((s) => ({ ...s, dedications: s.dedications.map((d) => (d.id === id ? { ...d, status } : d)) })),
+    recordPayment: (trackId, amount, method) => setState((s) => {
+      const t = s.tracks.find((x) => x.id === trackId);
+      return {
+        ...s,
+        unlocked: s.unlocked.includes(trackId) ? s.unlocked : [...s.unlocked, trackId],
+        payments: [{ id: crypto.randomUUID(), trackId, trackTitle: t?.title ?? trackId, amount, method, createdAt: Date.now() }, ...s.payments],
+      };
+    }),
+  };
+  return <FMContext.Provider value={value}>{children}</FMContext.Provider>;
+}
+
+export function useFM() {
+  const c = useContext(FMContext);
+  if (!c) throw new Error("useFM outside FMProvider");
+  return c;
+}
+
+export const inr = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
