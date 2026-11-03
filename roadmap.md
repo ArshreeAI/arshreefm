@@ -1,0 +1,3 @@
+- [x] Make admin media inputs explicitly editable text fields with independent change handlers.
+- [x] Support /admin and preserve /admin-fm.
+- [ ] Verify typing, pasting, saving and both admin addresses.
