@@ -11,6 +11,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Tune into ArshreeFM's live channels, unlock premium songs from ₹21 and send dedications to loved ones." },
       { property: "og:title", content: "ArshreeFM — Live Audio Streaming" },
       { property: "og:description", content: "Three live channels, premium songs from ₹21 and heartfelt dedications." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Home,

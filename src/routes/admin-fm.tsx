@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Users, Radio, IndianRupee, Receipt } from "lucide-react";
 import { useFM, inr, type Channel } from "@/lib/fm-store";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/admin-fm")({
   head: () => ({
@@ -10,6 +12,8 @@ export const Route = createFileRoute("/admin-fm")({
       { name: "description", content: "Manage ArshreeFM channel links, dedication logs and payment analytics." },
       { property: "og:title", content: "ArshreeFM Admin Dashboard" },
       { property: "og:description", content: "Operational dashboard for ArshreeFM." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -18,7 +22,7 @@ export const Route = createFileRoute("/admin-fm")({
 
 const tabs = ["Media Link Manager", "Dedication Logs", "Payment & Usage Tracker"] as const;
 
-function Admin() {
+export function Admin() {
   const [tab, setTab] = useState<(typeof tabs)[number]>(tabs[0]);
   return (
     <main className="mx-auto max-w-6xl px-4 pt-8 pb-32">
@@ -55,15 +59,15 @@ function ChannelEditor({ c }: { c: Channel }) {
     <div className="rounded-2xl border bg-card p-4">
       <h3 className="font-bold">{c.name}</h3>
       <p className="mb-3 text-xs text-muted-foreground">YouTube takes priority when set.</p>
-      <label className="text-xs text-muted-foreground">YouTube playlist / video ID</label>
+      <label htmlFor={`${c.id}-youtube`} className="text-xs text-muted-foreground">YouTube playlist link / video ID</label>
       <div className="mt-1 mb-3 flex gap-2">
-        <input value={yt} onChange={(e) => setYt(e.target.value)} placeholder="PLxxxx or video ID" className={field} />
-        <button onClick={() => { updateChannel(c.id, { youtubeId: yt }); flash("YouTube updated"); }} className="rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground">Update</button>
+        <Input id={`${c.id}-youtube`} name={`${c.id}-youtube`} type="text" aria-label={`${c.name} YouTube playlist link`} value={yt} onChange={(e) => setYt(e.currentTarget.value)} placeholder="YouTube link, PLxxxx or video ID" className={`${field} min-w-0`} />
+        <Button type="button" aria-label={`Update ${c.name} YouTube link`} onClick={() => { updateChannel(c.id, { youtubeId: yt }); flash("YouTube updated"); }}>Update</Button>
       </div>
-      <label className="text-xs text-muted-foreground">MP3 stream URL</label>
+      <label htmlFor={`${c.id}-mp3`} className="text-xs text-muted-foreground">MP3 stream URL</label>
       <div className="mt-1 flex gap-2">
-        <input value={mp3} onChange={(e) => setMp3(e.target.value)} className={field} />
-        <button onClick={() => { updateChannel(c.id, { mp3Url: mp3 }); flash("MP3 updated"); }} className="rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground">Update</button>
+        <Input id={`${c.id}-mp3`} name={`${c.id}-mp3`} type="text" aria-label={`${c.name} MP3 stream URL`} value={mp3} onChange={(e) => setMp3(e.currentTarget.value)} className={`${field} min-w-0`} />
+        <Button type="button" aria-label={`Update ${c.name} MP3 URL`} onClick={() => { updateChannel(c.id, { mp3Url: mp3 }); flash("MP3 updated"); }}>Update</Button>
       </div>
       {saved && <p className="mt-2 text-xs text-success">✓ {saved}</p>}
     </div>
