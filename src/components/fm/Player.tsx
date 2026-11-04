@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ClientOnly } from "@tanstack/react-router";
-import type { YouTubePlayer } from "react-youtube";
+import type { YouTubeEvent, YouTubePlayer } from "react-youtube";
 import { Pause, Play, Radio, Square } from "lucide-react";
 import { useFM } from "@/lib/fm-store";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,7 @@ export function Player() {
 }
 
 function PlaybackSession({ source, src, title, sub, onStop }: {
-  source: YouTubeSource | null; src: string; title: string; sub: string; onStop?: () => void;
+  source: YouTubeSource | null; src: string; title: string; sub: string; onStop: (() => void) | undefined;
 }) {
   const audio = useRef<HTMLAudioElement>(null);
   const youtube = useRef<YouTubePlayer | null>(null);
@@ -60,8 +60,8 @@ function PlaybackSession({ source, src, title, sub, onStop }: {
           <ClientOnly><Suspense fallback={null}>
             <YouTube title="YouTube stream" videoId={source.kind === "video" ? source.id : undefined}
               opts={{ ...youtubePlayerOptions(source), width: 200, height: 200 }}
-              onReady={(event) => { youtube.current = event.target; setReady(true); event.target.playVideo(); }}
-              onStateChange={(event) => setPlaying(event.data === 1)}
+              onReady={(event: YouTubeEvent) => { youtube.current = event.target; setReady(true); event.target.playVideo(); }}
+              onStateChange={(event: YouTubeEvent<number>) => setPlaying(event.data === 1)}
               onError={() => { setPlaying(false); setError(true); }} />
           </Suspense></ClientOnly>
         </div>
