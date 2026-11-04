@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { parseYouTubeSource, youtubePlayerOptions } from "@/lib/youtube-source";
 
 describe("YouTube source normalization", () => {
+  it.each(["video", "playlist"] as const)("keeps %s playback inline", (kind) => {
+    const id = kind === "video" ? "M7lc1UVf-VE" : "PL123_example";
+    expect(youtubePlayerOptions({ kind, id }).playerVars.playsinline).toBe(1);
+  });
+
   it.each([
     "https://www.youtube.com/watch?v=M7lc1UVf-VE&t=12",
     "https://m.youtube.com/watch?v=M7lc1UVf-VE",

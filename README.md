@@ -1,14 +1,12 @@
-# Welcome to your Lovable project
+# ArshreeFM
 
-This project was built with [Lovable](https://lovable.dev).
+ArshreeFM brings together devotional, musical and inspirational live channels, premium songs and listener dedications.
 
-## Build with Lovable
+## Workspace
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+The listener page is available at `/`. The ArshreeFM admin dashboard is available at `/admin`, with `/admin-fm` retained as a legacy address.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+YouTube video and playlist links are embedded inline in the persistent audio bar. YouTube may restrict autoplay, hidden playback and screen-off playback. Direct audio stream URLs remain supported.
 
 ## Development
 

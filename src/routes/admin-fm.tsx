@@ -26,7 +26,7 @@ export function Admin() {
   const [tab, setTab] = useState<(typeof tabs)[number]>(tabs[0]);
   return (
     <main className="mx-auto max-w-6xl px-4 pt-8 pb-32">
-      <h1 className="text-2xl font-bold text-royal">Admin Dashboard</h1>
+      <h1 className="text-2xl font-bold text-royal">ArshreeFM Admin Dashboard</h1>
       <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
         {tabs.map((t) => (
           <button key={t} onClick={() => setTab(t)}
