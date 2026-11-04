@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Users, Radio, IndianRupee, Receipt } from "lucide-react";
 import { useFM, inr, type Channel } from "@/lib/fm-store";
 import { Input } from "@/components/ui/input";
@@ -54,6 +54,8 @@ function ChannelEditor({ c }: { c: Channel }) {
   const [yt, setYt] = useState(c.youtubeId);
   const [mp3, setMp3] = useState(c.mp3Url);
   const [saved, setSaved] = useState("");
+  useEffect(() => setYt(c.youtubeId), [c.youtubeId]);
+  useEffect(() => setMp3(c.mp3Url), [c.mp3Url]);
   const flash = (s: string) => { setSaved(s); setTimeout(() => setSaved(""), 1500); };
   return (
     <div className="rounded-2xl border bg-card p-4">
