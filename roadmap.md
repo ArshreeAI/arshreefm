@@ -1,3 +1,5 @@
 - [x] Make admin media inputs explicitly editable text fields with independent change handlers.
 - [x] Support /admin and preserve /admin-fm.
-- [ ] Verify typing, pasting, saving and both admin addresses.
+- [x] Verify typing, pasting, saving and both admin addresses.
+- [x] Normalize YouTube links and configure continuous playlist playback without disrupting channel switches.
+- [x] Verify YouTube configuration, actual playback, pause/resume and switching; hidden or screen-off background playback is not supported by YouTube.
