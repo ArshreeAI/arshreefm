@@ -3,3 +3,6 @@
 - [x] Verify typing, pasting, saving and both admin addresses.
 - [x] Normalize YouTube links and configure continuous playlist playback without disrupting channel switches.
 - [x] Verify YouTube configuration, actual playback, pause/resume and switching; hidden or screen-off background playback is not supported by YouTube.
+- [x] Keep inline YouTube embedding inside the bottom audio bar with hidden video.
+- [x] Standardize user-facing workspace branding as ArshreeFM.
+- [ ] Verify inline settings, hidden embedding and branding across listener and admin pages.
