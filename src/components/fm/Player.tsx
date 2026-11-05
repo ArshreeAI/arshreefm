@@ -57,7 +57,7 @@ function PlaybackSession({ source, src, title, sub, onStop }: {
     <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 backdrop-blur">
       <audio ref={audio} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onError={() => { setPlaying(false); setError(true); }} />
       {source && (
-        <div className="pointer-events-none absolute bottom-0 right-0 h-[200px] w-[200px] opacity-0" aria-hidden="true" inert>
+        <div style={{ position: "absolute", left: -9999, top: -9999, width: 1, height: 1, overflow: "hidden", pointerEvents: "none" }} aria-hidden="true" inert>
           <ClientOnly><Suspense fallback={null}>
             <YouTube title="YouTube stream" videoId={source.kind === "video" ? source.id : undefined}
               opts={{ ...youtubePlayerOptions(source), width: 200, height: 200 }}
