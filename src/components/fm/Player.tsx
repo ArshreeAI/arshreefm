@@ -12,12 +12,13 @@ export function Player() {
   const { nowPlaying, channels, tracks, setNowPlaying } = useFM();
   const channel = nowPlaying?.kind === "channel" ? channels.find((c) => c.id === nowPlaying.channelId) : undefined;
   const track = nowPlaying?.kind === "track" ? tracks.find((t) => t.id === nowPlaying.trackId) : undefined;
-  const source = parseYouTubeSource(channel?.youtubeId ?? "");
+  const premium = nowPlaying?.kind === "premium" ? nowPlaying : undefined;
+  const source = parseYouTubeSource(premium?.youtubeUrl ?? channel?.youtubeId ?? "");
   const useYouTube = source !== null;
   const src = track?.url ?? (channel && !useYouTube ? channel.mp3Url : "");
-  const title = track?.title ?? (channel ? `${channel.name} Live` : "Choose a channel to tune in");
-  const sub = track?.artist ?? (channel ? (useYouTube ? "Streaming via YouTube" : channel.tagline) : "ArshreeFM");
-  const sessionKey = `${channel?.id ?? track?.id ?? "idle"}:${source?.kind}:${source?.id ?? src}`;
+  const title = premium?.title ?? track?.title ?? (channel ? `${channel.name} Live` : "Choose a channel to tune in");
+  const sub = premium?.artist ?? track?.artist ?? (channel ? (useYouTube ? "Streaming via YouTube" : channel.tagline) : "ArshreeFM");
+  const sessionKey = `${channel?.id ?? track?.id ?? premium?.id ?? "idle"}:${source?.kind}:${source?.id ?? src}`;
 
   return <PlaybackSession key={sessionKey} source={source} src={src} title={title} sub={sub} onStop={nowPlaying ? () => setNowPlaying(null) : undefined} />;
 }

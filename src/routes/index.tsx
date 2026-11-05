@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { Lock, Play, Flame, Music2, Sparkles, CheckCircle2, X } from "lucide-react";
-import { useFM, type ChannelId, type Track } from "@/lib/fm-store";
+import { useQuery } from "@tanstack/react-query";
+import { useFM, type ChannelId } from "@/lib/fm-store";
+import { premiumTracksQuery, type PremiumTrack } from "@/lib/premium-tracks";
 import { Checkout } from "@/components/fm/Checkout";
 
 export const Route = createFileRoute("/")({
@@ -22,7 +24,8 @@ const icons: Record<ChannelId, typeof Flame> = { devotional: Flame, musical: Mus
 
 function Home() {
   const fm = useFM();
-  const [buying, setBuying] = useState<Track | null>(null);
+  const [buying, setBuying] = useState<PremiumTrack | null>(null);
+  const premium = useQuery(premiumTracksQuery);
   const activeChannel = fm.nowPlaying?.kind === "channel" ? fm.nowPlaying.channelId : null;
 
   return (
@@ -58,36 +61,49 @@ function Home() {
           <h2 className="text-xl font-bold">Premium Store</h2>
           <span className="rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold text-accent">Unlock for ₹21 or more per song</span>
         </div>
+        {premium.isPending ? (
+          <p className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">Loading premium songs…</p>
+        ) : premium.isError ? (
+          <p className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">Premium songs couldn't load. Please refresh.</p>
+        ) : !premium.data.length ? (
+          <p className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">New premium songs are coming soon.</p>
+        ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {fm.tracks.map((t) => {
-            const locked = t.premium && !fm.unlocked.includes(t.id);
+          {premium.data.map((t) => {
+            const locked = !fm.unlocked.includes(t.id);
+            const play = () => fm.setNowPlaying({ kind: "premium", id: t.id, title: t.track_title, artist: t.artist_name, youtubeUrl: t.youtube_url });
             return (
-              <button key={t.id} onClick={() => (locked ? setBuying(t) : fm.setNowPlaying({ kind: "track", trackId: t.id }))}
+              <button key={t.id} onClick={() => (locked ? setBuying(t) : play())}
                 className="relative overflow-hidden rounded-2xl border bg-card p-4 text-left">
                 <div className={`flex items-center gap-3 ${locked ? "blur-sm" : ""}`}>
                   <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-secondary text-primary"><Play className="h-5 w-5" /></span>
                   <div className="min-w-0">
-                    <p className="truncate font-semibold">{t.title}</p>
-                    <p className="truncate text-xs text-muted-foreground">{t.artist}</p>
+                    <p className="truncate font-semibold">{t.track_title}</p>
+                    <p className="truncate text-xs text-muted-foreground">{t.artist_name}</p>
                   </div>
                 </div>
                 {locked && (
                   <div className="absolute inset-0 flex items-center justify-center gap-2 bg-background/40 text-sm font-semibold text-primary">
-                    <Lock className="h-4 w-4" /> Unlock · ₹21+
+                    <Lock className="h-4 w-4" /> Unlock · ₹{t.price_in_rupees}+
                   </div>
                 )}
-                {t.premium && !locked && <span className="absolute right-3 top-3 text-[10px] font-bold uppercase text-success">Unlocked</span>}
+                {!locked && <span className="absolute right-3 top-3 text-[10px] font-bold uppercase text-success">Unlocked</span>}
               </button>
             );
           })}
         </div>
+        )}
       </section>
 
       <Dedications />
 
       {buying && (
-        <Checkout track={buying} onClose={() => setBuying(null)}
-          onPaid={(amt, m) => { fm.recordPayment(buying.id, amt, m); fm.setNowPlaying({ kind: "track", trackId: buying.id }); setBuying(null); }} />
+        <Checkout track={{ title: buying.track_title }} onClose={() => setBuying(null)}
+          onPaid={(amt, m) => {
+            fm.recordPayment(buying.id, amt, m, buying.track_title);
+            fm.setNowPlaying({ kind: "premium", id: buying.id, title: buying.track_title, artist: buying.artist_name, youtubeUrl: buying.youtube_url });
+            setBuying(null);
+          }} />
       )}
     </main>
   );
