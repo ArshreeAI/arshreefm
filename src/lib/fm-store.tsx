@@ -8,7 +8,11 @@ export type Dedication = {
   status: "Pending" | "Approved" | "Played"; createdAt: number;
 };
 export type Payment = { id: string; trackId: string; trackTitle: string; amount: number; method: "Card" | "UPI"; createdAt: number };
-export type NowPlaying = { kind: "channel"; channelId: ChannelId } | { kind: "track"; trackId: string } | null;
+export type NowPlaying =
+  | { kind: "channel"; channelId: ChannelId }
+  | { kind: "track"; trackId: string }
+  | { kind: "premium"; id: string; title: string; artist: string; youtubeUrl: string }
+  | null;
 
 type State = {
   channels: Channel[]; tracks: Track[]; dedications: Dedication[]; payments: Payment[];
@@ -39,7 +43,7 @@ type Ctx = State & {
   updateChannel: (id: ChannelId, patch: Partial<Channel>) => void;
   addDedication: (d: Omit<Dedication, "id" | "status" | "createdAt">) => void;
   setDedicationStatus: (id: string, status: Dedication["status"]) => void;
-  recordPayment: (trackId: string, amount: number, method: Payment["method"]) => void;
+  recordPayment: (trackId: string, amount: number, method: Payment["method"], title?: string) => void;
 };
 
 const FMContext = createContext<Ctx | null>(null);
@@ -68,8 +72,8 @@ export function FMProvider({ children }: { children: ReactNode }) {
     updateChannel: (id, patch) => setState((s) => ({ ...s, channels: s.channels.map((c) => (c.id === id ? { ...c, ...patch } : c)) })),
     addDedication: (d) => setState((s) => ({ ...s, dedications: [{ ...d, id: crypto.randomUUID(), status: "Pending", createdAt: Date.now() }, ...s.dedications] })),
     setDedicationStatus: (id, status) => setState((s) => ({ ...s, dedications: s.dedications.map((d) => (d.id === id ? { ...d, status } : d)) })),
-    recordPayment: (trackId, amount, method) => setState((s) => {
-      const t = s.tracks.find((x) => x.id === trackId);
+    recordPayment: (trackId, amount, method, title) => setState((s) => {
+      const t = title ? { title } : s.tracks.find((x) => x.id === trackId);
       return {
         ...s,
         unlocked: s.unlocked.includes(trackId) ? s.unlocked : [...s.unlocked, trackId],

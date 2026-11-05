@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { CreditCard, Lock, Smartphone, X, CheckCircle2, Loader2 } from "lucide-react";
-import { inr, type Track } from "@/lib/fm-store";
+import { inr } from "@/lib/fm-store";
 
-export function Checkout({ track, onClose, onPaid }: { track: Track; onClose: () => void; onPaid: (amount: number, method: "Card" | "UPI") => void }) {
+export function Checkout({ track, onClose, onPaid }: { track: { title: string }; onClose: () => void; onPaid: (amount: number, method: "Card" | "UPI") => void }) {
   const [method, setMethod] = useState<"Card" | "UPI">("UPI");
   const [amount, setAmount] = useState(21);
   const [stage, setStage] = useState<"form" | "processing" | "done">("form");
