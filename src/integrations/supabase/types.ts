@@ -14,7 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      premium_tracks: {
+        Row: {
+          artist_name: string
+          created_at: string
+          id: string
+          price_in_rupees: number
+          track_title: string
+          youtube_url: string
+        }
+        Insert: {
+          artist_name: string
+          created_at?: string
+          id?: string
+          price_in_rupees?: number
+          track_title: string
+          youtube_url: string
+        }
+        Update: {
+          artist_name?: string
+          created_at?: string
+          id?: string
+          price_in_rupees?: number
+          track_title?: string
+          youtube_url?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
