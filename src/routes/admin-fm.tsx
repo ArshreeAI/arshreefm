@@ -1,5 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { premiumTracksQuery } from "@/lib/premium-tracks";
+import { addPremiumTrack } from "@/lib/premium-tracks.functions";
 import { Users, Radio, IndianRupee, Receipt } from "lucide-react";
 import { useFM, inr, type Channel } from "@/lib/fm-store";
 import { Input } from "@/components/ui/input";
@@ -20,7 +24,48 @@ export const Route = createFileRoute("/admin-fm")({
   component: Admin,
 });
 
-const tabs = ["Media Link Manager", "Dedication Logs", "Payment & Usage Tracker"] as const;
+const tabs = ["Media Link Manager", "Premium Tracks", "Dedication Logs", "Payment & Usage Tracker"] as const;
+
+function PremiumManager() {
+  const qc = useQueryClient();
+  const list = useQuery(premiumTracksQuery);
+  const add = useServerFn(addPremiumTrack);
+  const empty = { passcode: "", trackTitle: "", artistName: "", youtubeUrl: "" };
+  const [f, setF] = useState(empty);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const m = useMutation({
+    mutationFn: () => add({ data: f }),
+    onSuccess: (r) => {
+      if (r.ok) { setF({ ...empty, passcode: f.passcode }); setMsg({ ok: true, text: "Premium track added" }); qc.invalidateQueries({ queryKey: ["premium_tracks"] }); }
+      else setMsg({ ok: false, text: r.error });
+    },
+    onError: () => setMsg({ ok: false, text: "Could not save. Check all fields." }),
+  });
+  const submit = (e: FormEvent) => { e.preventDefault(); setMsg(null); m.mutate(); };
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <form onSubmit={submit} className="space-y-3 rounded-2xl border bg-card p-4">
+        <h3 className="font-bold">Add Premium Track</h3>
+        <Input required aria-label="Track Title" placeholder="Track Title" value={f.trackTitle} onChange={(e) => setF({ ...f, trackTitle: e.currentTarget.value })} />
+        <Input required aria-label="Artist Name" placeholder="Artist Name" value={f.artistName} onChange={(e) => setF({ ...f, artistName: e.currentTarget.value })} />
+        <Input required aria-label="YouTube URL" placeholder="YouTube URL" value={f.youtubeUrl} onChange={(e) => setF({ ...f, youtubeUrl: e.currentTarget.value })} />
+        <Input required type="password" aria-label="Admin passcode" placeholder="Admin passcode" value={f.passcode} onChange={(e) => setF({ ...f, passcode: e.currentTarget.value })} />
+        <Button type="submit" disabled={m.isPending} className="w-full">{m.isPending ? "Saving…" : "Add Premium Track"}</Button>
+        {msg && <p className={`text-xs ${msg.ok ? "text-success" : "text-destructive"}`}>{msg.text}</p>}
+      </form>
+      <div className="rounded-2xl border bg-card">
+        <h3 className="border-b p-4 font-bold">Premium Tracks</h3>
+        {list.isPending ? <p className="p-6 text-sm text-muted-foreground">Loading…</p>
+          : !list.data?.length ? <p className="p-6 text-sm text-muted-foreground">No premium tracks yet.</p>
+          : <ul>{list.data.map((t) => (
+            <li key={t.id} className="flex items-center justify-between gap-3 border-b p-4 text-sm last:border-0">
+              <div className="min-w-0"><p className="truncate font-semibold">{t.track_title}</p><p className="truncate text-xs text-muted-foreground">{t.artist_name}</p></div>
+              <span className="font-bold text-primary">{inr(t.price_in_rupees)}</span>
+            </li>))}</ul>}
+      </div>
+    </div>
+  );
+}
 
 export function Admin() {
   const [tab, setTab] = useState<(typeof tabs)[number]>(tabs[0]);
@@ -35,8 +80,9 @@ export function Admin() {
       </div>
       <div className="mt-6">
         {tab === tabs[0] && <MediaManager />}
-        {tab === tabs[1] && <DedicationLogs />}
-        {tab === tabs[2] && <Tracker />}
+        {tab === tabs[1] && <PremiumManager />}
+        {tab === tabs[2] && <DedicationLogs />}
+        {tab === tabs[3] && <Tracker />}
       </div>
     </main>
   );
