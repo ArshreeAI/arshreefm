@@ -139,7 +139,7 @@ function Dedications() {
           <div className="relative w-full max-w-sm rounded-2xl border bg-card p-6 text-center shadow-gold">
             <button onClick={() => setOk(false)} aria-label="Close" className="absolute right-3 top-3 text-muted-foreground"><X className="h-5 w-5" /></button>
             <CheckCircle2 className="mx-auto h-14 w-14 text-success" />
-            <h3 className="mt-3 text-lg font-bold">Dedication received!</h3>
+            <h3 className="mt-3 text-lg font-bold">Dedication Request Submitted Successfully!</h3>
             <p className="mt-1 text-sm text-muted-foreground">Keep listening — your shoutout may be next on air.</p>
             <button onClick={() => setOk(false)} className="mt-5 w-full rounded-lg bg-primary py-2.5 font-semibold text-primary-foreground">Wonderful</button>
           </div>
