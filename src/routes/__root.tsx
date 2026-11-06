@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FMProvider } from "../lib/fm-store";
 import { Header } from "../components/fm/Header";
 import { Player } from "../components/fm/Player";
+import { Toaster } from "../components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -126,6 +127,7 @@ function RootComponent() {
         <Header />
         <Outlet />
         <Player />
+        <Toaster />
       </FMProvider>
     </QueryClientProvider>
   );
