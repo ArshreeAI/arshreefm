@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { Lock, Play, Flame, Music2, Sparkles, CheckCircle2, X } from "lucide-react";
+import { Lock, Play, Flame, Music2, Sparkles, CheckCircle2, X, PartyPopper, Gift } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useFM, type ChannelId } from "@/lib/fm-store";
 import { premiumTracksQuery, type PremiumTrack } from "@/lib/premium-tracks";
@@ -109,13 +109,59 @@ function Home() {
   );
 }
 
+const CONFETTI_COLORS = ["var(--gold)", "var(--ember)", "var(--success)", "var(--primary-foreground)"];
+
+function ConfettiBurst() {
+  const pieces = useMemo(
+    () =>
+      Array.from({ length: 60 }, (_, i) => ({
+        left: Math.random() * 100,
+        delay: Math.random() * 0.4,
+        duration: 2.4 + Math.random() * 1.4,
+        drift: (Math.random() - 0.5) * 240,
+        size: 6 + Math.random() * 8,
+        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+        round: Math.random() > 0.5,
+      })),
+    [],
+  );
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[60] overflow-hidden" aria-hidden="true">
+      {pieces.map((p, i) => (
+        <span
+          key={i}
+          className="confetti-piece"
+          style={{
+            left: `${p.left}%`,
+            width: p.size,
+            height: p.size * (p.round ? 1 : 0.4),
+            background: p.color,
+            borderRadius: p.round ? "50%" : "2px",
+            animationDelay: `${p.delay}s`,
+            ["--confetti-duration" as string]: `${p.duration}s`,
+            ["--confetti-drift" as string]: `${p.drift}px`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 function Dedications() {
   const fm = useFM();
   const empty = { name: "", eventType: "Birthday", dedicatedTo: "", message: "", song: "" };
   const [f, setF] = useState(empty);
   const [ok, setOk] = useState(false);
+  const [confetti, setConfetti] = useState(false);
   const field = "w-full rounded-lg border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
-  const submit = (e: FormEvent) => { e.preventDefault(); fm.addDedication(f); setF(empty); setOk(true); };
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    fm.addDedication(f);
+    setF(empty);
+    setOk(true);
+    setConfetti(true);
+    window.setTimeout(() => setConfetti(false), 4200);
+  };
 
   return (
     <section className="mt-12 rounded-2xl border bg-card p-5 sm:p-8">
