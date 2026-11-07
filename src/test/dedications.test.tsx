@@ -2,7 +2,9 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { FMProvider } from "@/lib/fm-store";
-import Home from "@/routes/index";
+import { Route } from "@/routes/index";
+
+const Home = Route.options.component!;
 
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
