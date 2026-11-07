@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
-import { Lock, Play, Flame, Music2, Sparkles, CheckCircle2, X } from "lucide-react";
+import { useMemo, useState, type FormEvent } from "react";
+import { Lock, Play, Flame, Music2, Sparkles, CheckCircle2, X, PartyPopper, Gift } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useFM, type ChannelId } from "@/lib/fm-store";
 import { premiumTracksQuery, type PremiumTrack } from "@/lib/premium-tracks";
@@ -109,13 +109,59 @@ function Home() {
   );
 }
 
+const CONFETTI_COLORS = ["var(--gold)", "var(--ember)", "var(--success)", "var(--primary-foreground)"];
+
+function ConfettiBurst() {
+  const pieces = useMemo(
+    () =>
+      Array.from({ length: 60 }, (_, i) => ({
+        left: Math.random() * 100,
+        delay: Math.random() * 0.4,
+        duration: 2.4 + Math.random() * 1.4,
+        drift: (Math.random() - 0.5) * 240,
+        size: 6 + Math.random() * 8,
+        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+        round: Math.random() > 0.5,
+      })),
+    [],
+  );
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[60] overflow-hidden" aria-hidden="true">
+      {pieces.map((p, i) => (
+        <span
+          key={i}
+          className="confetti-piece"
+          style={{
+            left: `${p.left}%`,
+            width: p.size,
+            height: p.size * (p.round ? 1 : 0.4),
+            background: p.color,
+            borderRadius: p.round ? "50%" : "2px",
+            animationDelay: `${p.delay}s`,
+            ["--confetti-duration" as string]: `${p.duration}s`,
+            ["--confetti-drift" as string]: `${p.drift}px`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 function Dedications() {
   const fm = useFM();
   const empty = { name: "", eventType: "Birthday", dedicatedTo: "", message: "", song: "" };
   const [f, setF] = useState(empty);
   const [ok, setOk] = useState(false);
+  const [confetti, setConfetti] = useState(false);
   const field = "w-full rounded-lg border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
-  const submit = (e: FormEvent) => { e.preventDefault(); fm.addDedication(f); setF(empty); setOk(true); };
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    fm.addDedication(f);
+    setF(empty);
+    setOk(true);
+    setConfetti(true);
+    window.setTimeout(() => setConfetti(false), 4200);
+  };
 
   return (
     <section className="mt-12 rounded-2xl border bg-card p-5 sm:p-8">
@@ -145,6 +191,37 @@ function Dedications() {
           </div>
         </div>
       )}
+      {confetti && <ConfettiBurst />}
+
+      <div className="mt-8 rounded-2xl border bg-card p-5 sm:p-8">
+        <div className="mb-4 flex items-center gap-2">
+          <PartyPopper className="h-5 w-5 text-accent" />
+          <h3 className="text-xl font-bold">Live Dedication Stream</h3>
+        </div>
+        {fm.dedications.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No dedications yet — be the first to send one!</p>
+        ) : (
+          <ul className="grid gap-3">
+            {fm.dedications.map((d) => (
+              <li key={d.id} className="flex items-start gap-3 rounded-xl border bg-background/60 p-4">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-royal text-primary-foreground">
+                  <Gift className="h-5 w-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold">
+                    {d.name} dedicated <span className="text-primary">{d.song}</span> to {d.dedicatedTo}
+                    <span className="text-muted-foreground"> for {d.eventType === "Other" ? "a special moment" : `their ${d.eventType}`}!</span>
+                  </p>
+                  {d.message && <p className="mt-1 truncate text-xs text-muted-foreground">“{d.message}”</p>}
+                </div>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${d.status === "Played" ? "bg-accent text-accent-foreground" : d.status === "Approved" ? "bg-secondary text-secondary-foreground" : "bg-secondary text-muted-foreground"}`}>
+                  {d.status}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }

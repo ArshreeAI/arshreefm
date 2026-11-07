@@ -35,7 +35,12 @@ const initial: State = {
     { id: "t5", title: "Rise Again", artist: "Inspire Collective", url: sh(8), premium: true },
     { id: "t6", title: "Midnight Sitar", artist: "Arshree Ensemble", url: sh(9), premium: true },
   ],
-  dedications: [], payments: [], unlocked: [], visitors: 0,
+  dedications: [
+    { id: "d1", name: "Amit", eventType: "Birthday", dedicatedTo: "Neha", message: "Happy birthday, Neha! May your year sparkle.", song: "Golden Hour", status: "Played", createdAt: Date.now() - 3600_000 },
+    { id: "d2", name: "Priya", eventType: "Anniversary", dedicatedTo: "Rahul", message: "Ten wonderful years — here's to many more.", song: "Morning Raga", status: "Approved", createdAt: Date.now() - 7200_000 },
+    { id: "d3", name: "Sana", eventType: "Other", dedicatedTo: "Ammi", message: "For the strongest woman I know.", song: "Ganga Aarti", status: "Pending", createdAt: Date.now() - 1800_000 },
+  ],
+  payments: [], unlocked: [], visitors: 0,
 };
 
 type Ctx = State & {
