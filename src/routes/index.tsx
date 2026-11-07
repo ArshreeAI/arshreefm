@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { Lock, Play, Flame, Music2, Sparkles, CheckCircle2, X, PartyPopper, Gift } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useFM, type ChannelId } from "@/lib/fm-store";
@@ -191,6 +191,37 @@ function Dedications() {
           </div>
         </div>
       )}
+      {confetti && <ConfettiBurst />}
+
+      <div className="mt-8 rounded-2xl border bg-card p-5 sm:p-8">
+        <div className="mb-4 flex items-center gap-2">
+          <PartyPopper className="h-5 w-5 text-accent" />
+          <h3 className="text-xl font-bold">Live Dedication Stream</h3>
+        </div>
+        {fm.dedications.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No dedications yet — be the first to send one!</p>
+        ) : (
+          <ul className="grid gap-3">
+            {fm.dedications.map((d) => (
+              <li key={d.id} className="flex items-start gap-3 rounded-xl border bg-background/60 p-4">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-royal text-primary-foreground">
+                  <Gift className="h-5 w-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold">
+                    {d.name} dedicated <span className="text-primary">{d.song}</span> to {d.dedicatedTo}
+                    <span className="text-muted-foreground"> for {d.eventType === "Other" ? "a special moment" : `their ${d.eventType}`}!</span>
+                  </p>
+                  {d.message && <p className="mt-1 truncate text-xs text-muted-foreground">“{d.message}”</p>}
+                </div>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${d.status === "Played" ? "bg-accent text-accent-foreground" : d.status === "Approved" ? "bg-secondary text-secondary-foreground" : "bg-secondary text-muted-foreground"}`}>
+                  {d.status}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }
