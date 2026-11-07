@@ -6,3 +6,4 @@
 - [x] Keep inline YouTube embedding inside the bottom audio bar with hidden video.
 - [x] Standardize user-facing workspace branding as ArshreeFM.
 - [ ] Verify inline settings, hidden embedding and branding across listener and admin pages.
+- [x] Live Dedication Stream: seeded placeholders, instant prepend on submit, confetti burst overlay.
