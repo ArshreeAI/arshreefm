@@ -32,7 +32,11 @@ function Home() {
     <main className="mx-auto max-w-6xl px-4 pb-32">
       <section className="bg-glow -mx-4 px-4 pt-12 pb-10 text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.3em] text-accent">● On Air 24/7</p>
-        <h1 className="mt-3 text-4xl font-bold sm:text-6xl"><span className="text-royal">ArshreeFM</span></h1>
+        <div role="img" aria-label="Live radio equalizer" className="mx-auto mt-5 flex h-20 w-64 items-end justify-center gap-2">
+          {Array.from({ length: 15 }, (_, i) => (
+            <span key={i} className="eq-bar h-full w-2 rounded-sm bg-royal motion-reduce:animate-none" style={{ animationDelay: `${(i % 5) * 0.17}s` }} />
+          ))}
+        </div>
         <p className="mx-auto mt-3 max-w-md text-muted-foreground">Royal sound for the soul — devotion, melody and inspiration, live.</p>
       </section>
 
@@ -201,7 +205,7 @@ function Dedications() {
         {fm.dedications.length === 0 ? (
           <p className="text-sm text-muted-foreground">No dedications yet — be the first to send one!</p>
         ) : (
-          <ul className="grid gap-3">
+          <ul className="grid min-w-0 gap-3 [&>li]:min-w-0">
             {fm.dedications.map((d) => (
               <li key={d.id} className="flex items-start gap-3 rounded-xl border bg-background/60 p-4">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-royal text-primary-foreground">

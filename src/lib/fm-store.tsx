@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { applyChannelLinks, type ChannelSearch } from "@/lib/channel-links";
 
 export type ChannelId = "devotional" | "musical" | "inspirational";
 export type Channel = { id: ChannelId; name: string; tagline: string; youtubeId: string; mp3Url: string };
@@ -54,7 +55,11 @@ type Ctx = State & {
 const FMContext = createContext<Ctx | null>(null);
 const KEY = "arshreefm-state-v1";
 
-export function FMProvider({ children }: { children: ReactNode }) {
+export function FMProvider({ children, channelSearch, onChannelLinksChange }: {
+  children: ReactNode;
+  channelSearch?: ChannelSearch;
+  onChannelLinksChange?: (channels: Channel[]) => void;
+}) {
   const [state, setState] = useState<State>(initial);
   const [nowPlaying, setNowPlaying] = useState<NowPlaying>(null);
   const loaded = useRef(false);
@@ -63,10 +68,14 @@ export function FMProvider({ children }: { children: ReactNode }) {
     try {
       const raw = localStorage.getItem(KEY);
       const saved = raw ? (JSON.parse(raw) as Partial<State>) : {};
-      setState((s) => ({ ...s, ...saved, visitors: (saved.visitors ?? 0) + 1 }));
+      setState((s) => ({ ...s, ...saved, channels: applyChannelLinks(saved.channels ?? s.channels, channelSearch ?? {}), visitors: (saved.visitors ?? 0) + 1 }));
     } catch { /* ignore */ }
     loaded.current = true;
   }, []);
+
+  useEffect(() => {
+    if (channelSearch) setState((s) => ({ ...s, channels: applyChannelLinks(s.channels, channelSearch) }));
+  }, [channelSearch]);
 
   useEffect(() => {
     if (loaded.current) localStorage.setItem(KEY, JSON.stringify(state));
@@ -74,7 +83,11 @@ export function FMProvider({ children }: { children: ReactNode }) {
 
   const value: Ctx = {
     ...state, nowPlaying, setNowPlaying,
-    updateChannel: (id, patch) => setState((s) => ({ ...s, channels: s.channels.map((c) => (c.id === id ? { ...c, ...patch } : c)) })),
+    updateChannel: (id, patch) => {
+      const channels = state.channels.map((c) => c.id === id ? { ...c, ...patch } : c);
+      setState((s) => ({ ...s, channels }));
+      if (patch.youtubeId !== undefined) onChannelLinksChange?.(channels);
+    },
     addDedication: (d) => setState((s) => ({ ...s, dedications: [{ ...d, id: crypto.randomUUID(), status: "Pending", createdAt: Date.now() }, ...s.dedications] })),
     setDedicationStatus: (id, status) => setState((s) => ({ ...s, dedications: s.dedications.map((d) => (d.id === id ? { ...d, status } : d)) })),
     recordPayment: (trackId, amount, method, title) => setState((s) => {

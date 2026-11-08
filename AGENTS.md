@@ -12,3 +12,4 @@
 - `/admin` and `/admin-fm` render the same admin dashboard; keep the legacy address working while navigation uses `/admin`.
 - Normalize YouTube admin text at the player boundary with shared parsing and playlist options; key playback sessions by channel and content so previous streams cannot update the new session.
 - Keep YouTube inline options in the shared player configuration and mount its iframe within the persistent audio bar so navigation preserves the playback session.
+- Keep channel links in validated root search state with URL values overriding browser-local defaults; map the musical channel to the public bollywood parameter so shared listener links carry the administrator's streams without database storage.
