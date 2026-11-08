@@ -131,7 +131,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <FMProvider channelSearch={search} onChannelLinksChange={(channels) => {
-        void navigate({ search: (prev) => ({ ...prev, ...channelLinksSearch(channels), musical: undefined }), replace: true });
+        void navigate({ to: ".", search: (prev) => ({ ...prev, ...channelLinksSearch(channels), musical: undefined }), replace: true });
       }}>
         <Header />
         <Outlet />

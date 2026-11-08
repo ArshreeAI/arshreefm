@@ -205,7 +205,7 @@ function Dedications() {
         {fm.dedications.length === 0 ? (
           <p className="text-sm text-muted-foreground">No dedications yet — be the first to send one!</p>
         ) : (
-          <ul className="grid gap-3">
+          <ul className="grid min-w-0 gap-3 [&>li]:min-w-0">
             {fm.dedications.map((d) => (
               <li key={d.id} className="flex items-start gap-3 rounded-xl border bg-background/60 p-4">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-royal text-primary-foreground">
