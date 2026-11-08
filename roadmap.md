@@ -5,6 +5,6 @@
 - [x] Verify YouTube configuration, actual playback, pause/resume and switching; hidden or screen-off background playback is not supported by YouTube.
 - [x] Keep inline YouTube embedding inside the bottom audio bar with hidden video.
 - [x] Standardize user-facing workspace branding as ArshreeFM.
-- [ ] Verify inline settings, hidden embedding and branding across listener and admin pages.
-- [ ] Carry channel YouTube links in shared URLs, restore them for receivers, and replace the duplicate homepage title with an equalizer.
+- [x] Verify inline settings, hidden embedding and branding across listener and admin pages.
+- [x] Carry channel YouTube links in shared URLs, restore them for receivers, and replace the duplicate homepage title with an equalizer.
 - [x] Live Dedication Stream: seeded placeholders, instant prepend on submit, confetti burst overlay.
