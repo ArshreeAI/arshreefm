@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  retainSearchParams,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
@@ -16,6 +17,7 @@ import { FMProvider } from "../lib/fm-store";
 import { Header } from "../components/fm/Header";
 import { Player } from "../components/fm/Player";
 import { Toaster } from "../components/ui/sonner";
+import { channelSearchValidator, channelSearchKeys, channelLinksSearch } from "@/lib/channel-links";
 
 function NotFoundComponent() {
   return (
@@ -78,6 +80,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  validateSearch: channelSearchValidator,
+  search: { middlewares: [retainSearchParams([...channelSearchKeys])] },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -119,11 +123,15 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <FMProvider>
+      <FMProvider channelSearch={search} onChannelLinksChange={(channels) => {
+        void navigate({ search: (prev) => ({ ...prev, ...channelLinksSearch(channels), musical: undefined }), replace: true });
+      }}>
         <Header />
         <Outlet />
         <Player />
