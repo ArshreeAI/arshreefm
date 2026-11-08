@@ -41,7 +41,10 @@ describe("Shared channel URLs", () => {
     const update = vi.fn();
     render(<FMProvider onChannelLinksChange={update}><Probe /></FMProvider>);
     fireEvent.click(screen.getByText("Save"));
-    expect(channelLinksSearch(update.mock.calls[0][0]).bollywood).toBe(links.bollywood);
+    const savedChannels = update.mock.calls[0]?.[0];
+    expect(savedChannels).toBeDefined();
+    if (!savedChannels) throw new Error("Expected saved channel links");
+    expect(channelLinksSearch(savedChannels).bollywood).toBe(links.bollywood);
   });
   it("shares a listener URL preserving encoded nested query parameters", () => {
     const params = new URLSearchParams(links);
