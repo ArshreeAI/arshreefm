@@ -60,7 +60,7 @@ export function FMProvider({ children, channelSearch, onChannelLinksChange }: {
   channelSearch?: ChannelSearch;
   onChannelLinksChange?: (channels: Channel[]) => void;
 }) {
-  const [state, setState] = useState<State>(initial);
+  const [state, setState] = useState<State>(() => ({ ...initial, channels: applyChannelLinks(initial.channels, channelSearch ?? {}) }));
   const [nowPlaying, setNowPlaying] = useState<NowPlaying>(null);
   const loaded = useRef(false);
 

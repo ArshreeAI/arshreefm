@@ -97,10 +97,8 @@ function MediaManager() {
 
 function ChannelEditor({ c }: { c: Channel }) {
   const { updateChannel } = useFM();
-  const [yt, setYt] = useState(c.youtubeId);
   const [mp3, setMp3] = useState(c.mp3Url);
   const [saved, setSaved] = useState("");
-  useEffect(() => setYt(c.youtubeId), [c.youtubeId]);
   useEffect(() => setMp3(c.mp3Url), [c.mp3Url]);
   const flash = (s: string) => { setSaved(s); setTimeout(() => setSaved(""), 1500); };
   return (
@@ -109,8 +107,8 @@ function ChannelEditor({ c }: { c: Channel }) {
       <p className="mb-3 text-xs text-muted-foreground">YouTube takes priority when set.</p>
       <label htmlFor={`${c.id}-youtube`} className="text-xs text-muted-foreground">YouTube playlist link / video ID</label>
       <div className="mt-1 mb-3 flex gap-2">
-        <Input id={`${c.id}-youtube`} name={`${c.id}-youtube`} type="text" aria-label={`${c.name} YouTube playlist link`} value={yt} onChange={(e) => setYt(e.currentTarget.value)} placeholder="YouTube link, PLxxxx or video ID" className={`${field} min-w-0`} />
-        <Button type="button" aria-label={`Update ${c.name} YouTube link`} onClick={() => { updateChannel(c.id, { youtubeId: yt }); flash("YouTube updated"); }}>Update</Button>
+        <Input id={`${c.id}-youtube`} name={`${c.id}-youtube`} type="text" aria-label={`${c.name} YouTube playlist link`} value={c.youtubeId} onChange={(e) => updateChannel(c.id, { youtubeId: e.currentTarget.value })} placeholder="YouTube link, PLxxxx or video ID" className={`${field} min-w-0`} />
+        <Button type="button" aria-label={`Update ${c.name} YouTube link`} onClick={() => { updateChannel(c.id, { youtubeId: c.youtubeId }); flash("YouTube updated"); }}>Update</Button>
       </div>
       <label htmlFor={`${c.id}-mp3`} className="text-xs text-muted-foreground">MP3 stream URL</label>
       <div className="mt-1 flex gap-2">
