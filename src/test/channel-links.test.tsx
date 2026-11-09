@@ -55,4 +55,11 @@ describe("Shared channel URLs", () => {
   it("supports legacy musical parameters and explicit empty links", () => {
     expect(applyChannelLinks(channels, { musical: "legacy", devotional: "" }).map((c) => c.youtubeId)).toEqual(["", "legacy", "old"]);
   });
+  it("includes all active browser-local channel links in a share even before the address updates", () => {
+    const active = applyChannelLinks(channels, links);
+    const shared = new URL(listenerShareUrl("https://arshreefm.lovable.app/admin?devotional=stale&musical=legacy#media", active));
+    expect(shared.pathname).toBe("/");
+    expect(shared.hash).toBe("");
+    expect(Object.fromEntries(shared.searchParams)).toEqual(links);
+  });
 });

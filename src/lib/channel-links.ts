@@ -25,9 +25,15 @@ export function channelLinksSearch(channels: Channel[]): ChannelSearch {
 }
 
 /** Share the public listener page even when sharing from an admin address. */
-export function listenerShareUrl(address: string): string {
+export function listenerShareUrl(address: string, channels?: Channel[]): string {
   const url = new URL(address);
   url.pathname = "/";
   url.hash = "";
+  if (channels) {
+    for (const [key, value] of Object.entries(channelLinksSearch(channels))) {
+      if (value !== undefined) url.searchParams.set(key, value);
+    }
+    url.searchParams.delete("musical");
+  }
   return url.href;
 }
