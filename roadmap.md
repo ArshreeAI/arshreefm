@@ -7,5 +7,5 @@
 - [x] Standardize user-facing workspace branding as ArshreeFM.
 - [x] Verify inline settings, hidden embedding and branding across listener and admin pages.
 - [x] Carry channel YouTube links in shared URLs, restore them for receivers, and replace the duplicate homepage title with an equalizer.
-- [ ] Verify immediate pasted-link address updates and native sharing into a fresh listener browser.
+- [x] Verify immediate pasted-link address updates and native sharing into a fresh listener browser.
 - [x] Live Dedication Stream: seeded placeholders, instant prepend on submit, confetti burst overlay.
