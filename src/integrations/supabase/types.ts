@@ -23,6 +23,7 @@ export type Database = {
           track_title: string
           youtube_url: string
         }
+        ComputedFields: never
         Insert: {
           artist_name: string
           created_at?: string
