@@ -8,11 +8,19 @@ import { useFM, type Channel } from "@/lib/fm-store";
 async function shareApp(channels: Channel[]) {
   const url = listenerShareUrl(window.location.href, channels);
   const data = { title: "ArshreeFM", text: "Listen to ArshreeFM — devotional, musical & inspirational live radio!", url };
+  if (navigator.share) {
+    try {
+      await navigator.share(data);
+      return;
+    } catch (e) {
+      if ((e as Error)?.name === "AbortError") return;
+    }
+  }
   try {
-    if (navigator.share) await navigator.share(data);
-    else { await navigator.clipboard.writeText(url); toast.success("Link copied — share it with friends!"); }
-  } catch (e) {
-    if ((e as Error)?.name !== "AbortError") toast.error("Couldn't share right now");
+    await navigator.clipboard.writeText(url);
+    toast.success("Link copied — share it with friends!");
+  } catch {
+    toast.error("Couldn't share right now");
   }
 }
 

@@ -10,7 +10,7 @@ import {
   retainSearchParams,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -18,7 +18,7 @@ import { FMProvider } from "../lib/fm-store";
 import { Header } from "../components/fm/Header";
 import { Player } from "../components/fm/Player";
 import { Toaster } from "../components/ui/sonner";
-import { channelSearchValidator, channelSearchKeys, channelLinksSearch } from "@/lib/channel-links";
+import { channelSearchValidator, channelSearchKeys, channelLinksSearch, parseChannelSearch, replaceChannelLinksInAddress } from "@/lib/channel-links";
 
 function NotFoundComponent() {
   return (
@@ -126,11 +126,16 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const search = Route.useSearch();
   const navigate = useNavigate();
+  const channelSearch = useMemo(
+    () => typeof window === "undefined" ? search : parseChannelSearch(window.location.search),
+    [search],
+  );
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <FMProvider channelSearch={search} onChannelLinksChange={(channels) => {
+      <FMProvider channelSearch={channelSearch} onChannelLinksChange={(channels) => {
+        replaceChannelLinksInAddress(channels);
         void navigate({ to: ".", search: (prev) => ({ ...prev, ...channelLinksSearch(channels), musical: undefined }), replace: true });
       }}>
         <Header />

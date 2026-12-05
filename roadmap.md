@@ -9,3 +9,6 @@
 - [x] Carry channel YouTube links in shared URLs, restore them for receivers, and replace the duplicate homepage title with an equalizer.
 - [x] Verify immediate pasted-link address updates and native sharing into a fresh listener browser.
 - [x] Live Dedication Stream: seeded placeholders, instant prepend on submit, confetti burst overlay.
+- [ ] Encode channel URLs with URLSearchParams and sync address and router state without interrupting playback.
+- [ ] Restore incoming channel links on load and share the listener URL with clipboard fallback.
+- [ ] Confirm the homepage retains the orange equalizer header in place of duplicate branding.

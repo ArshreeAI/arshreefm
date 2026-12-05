@@ -13,6 +13,16 @@ export const channelSearchValidator = zodValidator(schema);
 export type ChannelSearch = z.infer<typeof schema>;
 export const channelSearchKeys = ["devotional", "bollywood", "inspirational", "musical"] as const;
 
+export function parseChannelSearch(search: string): ChannelSearch {
+  const params = new URLSearchParams(search);
+  const parsed: ChannelSearch = {};
+  for (const key of channelSearchKeys) {
+    const value = params.get(key);
+    if (value !== null) parsed[key] = value;
+  }
+  return parsed;
+}
+
 export function applyChannelLinks(channels: Channel[], search: ChannelSearch): Channel[] {
   return channels.map((channel) => {
     const link = channel.id === "musical" ? search.bollywood ?? search.musical : search[channel.id];
@@ -24,16 +34,27 @@ export function channelLinksSearch(channels: Channel[]): ChannelSearch {
   return Object.fromEntries(channels.map((channel) => [channel.id === "musical" ? "bollywood" : channel.id, channel.youtubeId]));
 }
 
+export function channelLinksUrl(address: string, channels: Channel[]): string {
+  const url = new URL(address);
+  for (const [key, value] of Object.entries(channelLinksSearch(channels))) {
+    if (value !== undefined) url.searchParams.set(key, value);
+  }
+  url.searchParams.delete("musical");
+  return url.href;
+}
+
+export function replaceChannelLinksInAddress(channels: Channel[]): void {
+  if (typeof window === "undefined") return;
+  window.history.replaceState(window.history.state, "", channelLinksUrl(window.location.href, channels));
+}
+
 /** Share the public listener page even when sharing from an admin address. */
 export function listenerShareUrl(address: string, channels?: Channel[]): string {
   const url = new URL(address);
   url.pathname = "/";
   url.hash = "";
   if (channels) {
-    for (const [key, value] of Object.entries(channelLinksSearch(channels))) {
-      if (value !== undefined) url.searchParams.set(key, value);
-    }
-    url.searchParams.delete("musical");
+    return channelLinksUrl(url.href, channels);
   }
   return url.href;
 }
