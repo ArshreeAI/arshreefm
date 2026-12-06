@@ -4,7 +4,7 @@ import { parseYouTubeSource, youtubePlayerOptions } from "@/lib/youtube-source";
 describe("YouTube source normalization", () => {
   it.each(["video", "playlist"] as const)("keeps %s playback inline", (kind) => {
     const id = kind === "video" ? "M7lc1UVf-VE" : "PL123_example";
-    expect(youtubePlayerOptions({ kind, id }).playerVars.playsinline).toBe(1);
+    expect(youtubePlayerOptions({ kind, id }).playerVars).toMatchObject({ autoplay: 1, playsinline: 1, controls: 1 });
   });
 
   it.each([
@@ -25,7 +25,7 @@ describe("YouTube source normalization", () => {
     const source = parseYouTubeSource(input);
     expect(source).toEqual({ kind: "playlist", id: "PL123_example" });
     if (!source) throw new Error("Expected playlist");
-    expect(youtubePlayerOptions(source).playerVars).toEqual({ autoplay: 1, playsinline: 1, listType: "playlist", list: "PL123_example" });
+    expect(youtubePlayerOptions(source).playerVars).toEqual({ autoplay: 1, playsinline: 1, controls: 1, listType: "playlist", list: "PL123_example" });
   });
 
   it("does not configure a video as a playlist", () => {

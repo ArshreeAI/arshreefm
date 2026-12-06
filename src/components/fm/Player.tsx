@@ -56,17 +56,6 @@ function PlaybackSession({ source, src, title, sub, onStop }: {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 backdrop-blur">
       <audio ref={audio} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onError={() => { setPlaying(false); setError(true); }} />
-      {source && (
-        <div style={{ position: "absolute", left: -9999, top: -9999, width: 1, height: 1, overflow: "hidden", pointerEvents: "none" }} aria-hidden="true" inert>
-          <ClientOnly><Suspense fallback={null}>
-            <YouTube title="YouTube stream" videoId={source.kind === "video" ? source.id : undefined}
-              opts={{ ...youtubePlayerOptions(source), width: 200, height: 200 }}
-              onReady={(event: YouTubeEvent) => { youtube.current = event.target; setReady(true); event.target.playVideo(); }}
-              onStateChange={(event: YouTubeEvent<number>) => setPlaying(event.data === 1)}
-              onError={() => { setPlaying(false); setError(true); }} />
-          </Suspense></ClientOnly>
-        </div>
-      )}
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-royal text-primary-foreground">
           {playing ? (
@@ -75,6 +64,17 @@ function PlaybackSession({ source, src, title, sub, onStop }: {
             </div>
           ) : <Radio className="h-5 w-5" />}
         </div>
+        {source && (
+          <div className="h-14 w-24 shrink-0 overflow-hidden rounded-md border bg-background">
+            <ClientOnly><Suspense fallback={null}>
+              <YouTube title="YouTube stream" videoId={source.kind === "video" ? source.id : undefined}
+                opts={{ ...youtubePlayerOptions(source), width: 96, height: 56 }}
+                onReady={(event: YouTubeEvent) => { youtube.current = event.target; setReady(true); event.target.playVideo(); }}
+                onStateChange={(event: YouTubeEvent<number>) => setPlaying(event.data === 1)}
+                onError={() => { setPlaying(false); setError(true); }} />
+            </Suspense></ClientOnly>
+          </div>
+        )}
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{title}</p>
           <p className="truncate text-xs text-muted-foreground">{error ? "Stream unavailable" : sub}</p>

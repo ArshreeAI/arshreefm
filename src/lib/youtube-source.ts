@@ -27,6 +27,7 @@ export function youtubePlayerOptions(source: YouTubeSource) {
     playerVars: {
       autoplay: 1 as const,
       playsinline: 1 as const,
+      controls: 1 as const,
       ...(source.kind === "playlist" ? { listType: "playlist" as const, list: source.id } : {}),
     },
   };
