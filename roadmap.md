@@ -13,3 +13,5 @@
 - [x] Restore incoming channel links on load and share the active URL with clipboard fallback.
 - [x] Confirm the homepage retains the orange equalizer header in place of duplicate branding.
 - [x] Display YouTube playback visibly inside the persistent player with inline controls.
+- [ ] Configure the YouTube iframe with the current site origin and JavaScript API, and request audible playback on readiness and user play.
+- [ ] Keep devotional, Musical/Bollywood, and inspirational links synchronized and restorable through encoded URL parameters; verify sharing and playback controls.

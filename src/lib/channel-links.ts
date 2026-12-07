@@ -31,7 +31,10 @@ export function applyChannelLinks(channels: Channel[], search: ChannelSearch): C
 }
 
 export function channelLinksSearch(channels: Channel[]): ChannelSearch {
-  return Object.fromEntries(channels.map((channel) => [channel.id === "musical" ? "bollywood" : channel.id, channel.youtubeId]));
+  const search: ChannelSearch = Object.fromEntries(channels.map((channel) => [channel.id === "musical" ? "bollywood" : channel.id, channel.youtubeId]));
+  const musical = channels.find((channel) => channel.id === "musical")?.youtubeId;
+  if (musical !== undefined) search.musical = musical;
+  return search;
 }
 
 export function channelLinksUrl(address: string, channels: Channel[]): string {
@@ -39,7 +42,6 @@ export function channelLinksUrl(address: string, channels: Channel[]): string {
   for (const [key, value] of Object.entries(channelLinksSearch(channels))) {
     if (value !== undefined) url.searchParams.set(key, value);
   }
-  url.searchParams.delete("musical");
   return url.href;
 }
 

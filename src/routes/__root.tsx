@@ -136,7 +136,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <FMProvider channelSearch={channelSearch} onChannelLinksChange={(channels) => {
         replaceChannelLinksInAddress(channels);
-        void navigate({ to: ".", search: (prev) => ({ ...prev, ...channelLinksSearch(channels), musical: undefined }), replace: true });
+        void navigate({ to: ".", search: (prev) => ({ ...prev, ...channelLinksSearch(channels) }), replace: true });
       }}>
         <Header />
         <Outlet />

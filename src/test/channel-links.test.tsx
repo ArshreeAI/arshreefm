@@ -28,7 +28,7 @@ describe("Shared channel URLs", () => {
   it("restores all three URLs exactly, mapping bollywood to the musical channel", () => {
     const restored = applyChannelLinks(channels, links);
     expect(restored.map((c) => c.youtubeId)).toEqual(Object.values(links));
-    expect(channelLinksSearch(restored)).toEqual(links);
+    expect(channelLinksSearch(restored)).toEqual({ ...links, musical: links.bollywood });
   });
   it("prioritizes incoming URLs over the receiver's saved links", () => {
     localStorage.setItem("arshreefm-state-v1", JSON.stringify({ channels }));
@@ -61,6 +61,7 @@ describe("Shared channel URLs", () => {
     expect(address).toContain("%26list%3D");
     expect(parsed.devotional).toBe(fullLink);
     expect(parsed.bollywood).toBe(links.bollywood);
+    expect(parsed.musical).toBe(links.bollywood);
     expect(new URL(address).searchParams.get("keep")).toBe("this");
   });
   it("writes encoded channel links into the address and reads them back", () => {
@@ -72,6 +73,7 @@ describe("Shared channel URLs", () => {
     const address = new URL(window.location.href);
     expect(address.searchParams.get("devotional")).toBe(fullLink);
     expect(address.searchParams.get("bollywood")).toBe(links.bollywood);
+    expect(address.searchParams.get("musical")).toBe(links.bollywood);
     expect(address.searchParams.get("inspirational")).toBe(links.inspirational);
     expect(address.searchParams.get("keep")).toBe("this");
     expect(parseChannelSearch(window.location.search).devotional).toBe(fullLink);
@@ -84,6 +86,6 @@ describe("Shared channel URLs", () => {
     const shared = new URL(listenerShareUrl("https://arshreefm.lovable.app/admin?devotional=stale&musical=legacy#media", active));
     expect(shared.pathname).toBe("/");
     expect(shared.hash).toBe("");
-    expect(Object.fromEntries(shared.searchParams)).toEqual(links);
+    expect(Object.fromEntries(shared.searchParams)).toEqual({ ...links, musical: links.bollywood });
   });
 });

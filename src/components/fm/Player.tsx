@@ -31,6 +31,11 @@ function PlaybackSession({ source, src, title, sub, onStop }: {
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
+  const [origin, setOrigin] = useState("");
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
 
   useEffect(() => {
     const a = audio.current;
@@ -45,7 +50,11 @@ function PlaybackSession({ source, src, title, sub, onStop }: {
     if (source) {
       const player = youtube.current;
       if (!player) return;
-      if (playing) player.pauseVideo(); else player.playVideo();
+      if (playing) player.pauseVideo(); else {
+        player.unMute();
+        player.setVolume(100);
+        player.playVideo();
+      }
       return;
     }
     const a = audio.current;
@@ -67,11 +76,17 @@ function PlaybackSession({ source, src, title, sub, onStop }: {
         {source && (
           <div className="h-14 w-24 shrink-0 overflow-hidden rounded-md border bg-background">
             <ClientOnly><Suspense fallback={null}>
-              <YouTube title="YouTube stream" videoId={source.kind === "video" ? source.id : undefined}
-                opts={{ ...youtubePlayerOptions(source), width: 96, height: 56 }}
-                onReady={(event: YouTubeEvent) => { youtube.current = event.target; setReady(true); event.target.playVideo(); }}
+              {origin && <YouTube title="YouTube stream" videoId={source.kind === "video" ? source.id : undefined}
+                opts={{ ...youtubePlayerOptions(source, origin), width: 96, height: 56 }}
+                onReady={(event: YouTubeEvent) => {
+                  youtube.current = event.target;
+                  setReady(true);
+                  event.target.unMute();
+                  event.target.setVolume(100);
+                  event.target.playVideo();
+                }}
                 onStateChange={(event: YouTubeEvent<number>) => setPlaying(event.data === 1)}
-                onError={() => { setPlaying(false); setError(true); }} />
+                onError={() => { setPlaying(false); setError(true); }} />}
             </Suspense></ClientOnly>
           </div>
         )}

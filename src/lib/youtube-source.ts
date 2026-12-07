@@ -22,12 +22,14 @@ export function parseYouTubeSource(input: string): YouTubeSource | null {
   }
 }
 
-export function youtubePlayerOptions(source: YouTubeSource) {
+export function youtubePlayerOptions(source: YouTubeSource, origin?: string) {
   return {
     playerVars: {
       autoplay: 1 as const,
       playsinline: 1 as const,
       controls: 1 as const,
+      enablejsapi: 1 as const,
+      ...(origin ? { origin } : {}),
       ...(source.kind === "playlist" ? { listType: "playlist" as const, list: source.id } : {}),
     },
   };
