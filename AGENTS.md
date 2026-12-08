@@ -13,3 +13,4 @@
 - Normalize YouTube admin text at the player boundary with shared parsing and playlist options; key playback sessions by channel and content so previous streams cannot update the new session.
 - Keep YouTube inline options in the shared player configuration and mount its iframe within the persistent audio bar so navigation preserves the playback session.
 - Keep channel links in validated root search state; parse and update with URLSearchParams plus history.replaceState, then synchronize router search so URL values override browser-local defaults, musical maps to public bollywood, and shared listener links need no database.
+- Keep radio mode and sleep-timer state in the persistent player; visual mode changes must not unmount the YouTube session.

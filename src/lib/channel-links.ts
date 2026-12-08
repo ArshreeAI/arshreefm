@@ -7,11 +7,12 @@ const schema = z.object({
   bollywood: fallback(z.string(), "").optional(),
   inspirational: fallback(z.string(), "").optional(),
   musical: fallback(z.string(), "").optional(),
+  msg: fallback(z.string(), "").optional(),
 });
 
 export const channelSearchValidator = zodValidator(schema);
 export type ChannelSearch = z.infer<typeof schema>;
-export const channelSearchKeys = ["devotional", "bollywood", "inspirational", "musical"] as const;
+export const channelSearchKeys = ["devotional", "bollywood", "inspirational", "musical", "msg"] as const;
 
 export function parseChannelSearch(search: string): ChannelSearch {
   const params = new URLSearchParams(search);
@@ -48,6 +49,14 @@ export function channelLinksUrl(address: string, channels: Channel[]): string {
 export function replaceChannelLinksInAddress(channels: Channel[]): void {
   if (typeof window === "undefined") return;
   window.history.replaceState(window.history.state, "", channelLinksUrl(window.location.href, channels));
+}
+
+export function replaceLiveMessageInAddress(message: string): void {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  if (message.trim()) url.searchParams.set("msg", message.trim());
+  else url.searchParams.delete("msg");
+  window.history.replaceState(window.history.state, "", url.href);
 }
 
 /** Share the public listener page even when sharing from an admin address. */

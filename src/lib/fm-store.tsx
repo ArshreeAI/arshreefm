@@ -46,6 +46,7 @@ const initial: State = {
 
 type Ctx = State & {
   nowPlaying: NowPlaying; setNowPlaying: (n: NowPlaying) => void;
+  liveMessage: string; setLiveMessage: (message: string) => void;
   updateChannel: (id: ChannelId, patch: Partial<Channel>) => void;
   addDedication: (d: Omit<Dedication, "id" | "status" | "createdAt">) => void;
   setDedicationStatus: (id: string, status: Dedication["status"]) => void;
@@ -59,9 +60,11 @@ export function FMProvider({ children, channelSearch, onChannelLinksChange }: {
   children: ReactNode;
   channelSearch?: ChannelSearch;
   onChannelLinksChange?: (channels: Channel[]) => void;
+  onLiveMessageChange?: (message: string) => void;
 }) {
   const [state, setState] = useState<State>(() => ({ ...initial, channels: applyChannelLinks(initial.channels, channelSearch ?? {}) }));
   const [nowPlaying, setNowPlaying] = useState<NowPlaying>(null);
+  const [liveMessage, setLiveMessageState] = useState(channelSearch?.msg ?? "");
   const loaded = useRef(false);
 
   useEffect(() => {
@@ -78,11 +81,20 @@ export function FMProvider({ children, channelSearch, onChannelLinksChange }: {
   }, [channelSearch]);
 
   useEffect(() => {
+    setLiveMessageState(channelSearch?.msg ?? "");
+  }, [channelSearch?.msg]);
+
+  useEffect(() => {
     if (loaded.current) localStorage.setItem(KEY, JSON.stringify(state));
   }, [state]);
 
   const value: Ctx = {
-    ...state, nowPlaying, setNowPlaying,
+    ...state, nowPlaying, setNowPlaying, liveMessage,
+    setLiveMessage: (message) => {
+      const cleanMessage = message.trim();
+      setLiveMessageState(cleanMessage);
+      onLiveMessageChange?.(cleanMessage);
+    },
     updateChannel: (id, patch) => {
       const channels = state.channels.map((c) => c.id === id ? { ...c, ...patch } : c);
       setState((s) => ({ ...s, channels }));

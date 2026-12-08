@@ -18,7 +18,7 @@ import { FMProvider } from "../lib/fm-store";
 import { Header } from "../components/fm/Header";
 import { Player } from "../components/fm/Player";
 import { Toaster } from "../components/ui/sonner";
-import { channelSearchValidator, channelSearchKeys, channelLinksSearch, parseChannelSearch, replaceChannelLinksInAddress } from "@/lib/channel-links";
+import { channelSearchValidator, channelSearchKeys, channelLinksSearch, parseChannelSearch, replaceChannelLinksInAddress, replaceLiveMessageInAddress } from "@/lib/channel-links";
 
 function NotFoundComponent() {
   return (
@@ -88,9 +88,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ArshreeFM" },
-      { name: "description", content: "ArshreeFM live audio streaming." },
+      { name: "description", content: "ARSHREEFM — Live Web Radio. Listen to live devotional, musical and inspirational streams." },
       { property: "og:type", content: "website" },
+      { property: "og:title", content: "ARSHREEFM — Live Web Radio" },
+      { property: "og:description", content: "Listen to live devotional, musical and inspirational streams on ARSHREEFM." },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "theme-color", content: "#d97736" },
     ],
     links: [
       {
@@ -100,6 +103,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "manifest", href: "/manifest.json" },
+      { rel: "apple-touch-icon", href: "/favicon.ico" },
     ],
   }),
   shellComponent: RootShell,
@@ -137,6 +142,14 @@ function RootComponent() {
       <FMProvider channelSearch={channelSearch} onChannelLinksChange={(channels) => {
         replaceChannelLinksInAddress(channels);
         void navigate({ to: ".", search: (prev) => ({ ...prev, ...channelLinksSearch(channels) }), replace: true });
+      }} onLiveMessageChange={(message) => {
+        replaceLiveMessageInAddress(message);
+        void navigate({ to: ".", search: (prev) => {
+          const next = { ...prev };
+          if (message) next.msg = message;
+          else delete next.msg;
+          return next;
+        }, replace: true });
       }}>
         <Header />
         <Outlet />
