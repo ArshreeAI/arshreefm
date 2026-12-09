@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { parseYouTubeSource, type YouTubeSource } from "@/lib/youtube-source";
 
 function buildYouTubeEmbedSrc(source: YouTubeSource, origin: string): string {
+  const base = "https://youtube.com" + "/embed/";
   const params = new URLSearchParams({
     autoplay: "1",
     playsinline: "1",
@@ -18,12 +19,12 @@ function buildYouTubeEmbedSrc(source: YouTubeSource, origin: string): string {
     params.set("listType", "playlist");
     params.set("list", source.id);
     if (source.videoId) {
-      return `https://youtube.com{source.videoId}?${params.toString()}`;
+      return `${base}${source.videoId}?${params.toString()}`;
     }
-    return `https://youtube.com{params.toString()}`;
+    return `${base}videoseries?${params.toString()}`;
   }
 
-  return `https://youtube.com{source.id}?${params.toString()}`;
+  return `${base}${source.id}?${params.toString()}`;
 }
 
 export function Player() {
@@ -118,7 +119,6 @@ function PlaybackSession({
   };
 
   const toggle = () => {
-    // If nothing is selected yet, start the first active channel
     if (!source && !src) {
       onStartDefault();
       return;
