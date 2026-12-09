@@ -1,22 +1,38 @@
-export type YouTubeSource = { kind: "video" | "playlist"; id: string };
+export type YouTubeSource = {
+  kind: "video" | "playlist";
+  id: string;
+  videoId?: string;
+};
 
-const playlistId = /^(?:PL|UU|LL|FL|RD|OLAK5uy_)[A-Za-z0-9_-]+$/;
-const videoId = /^[A-Za-z0-9_-]{11}$/;
+const playlistId = /^[A-Za-z0-9_-]{10,}$/;
+const videoIdRegex = /^[A-Za-z0-9_-]{11}$/;
 
 /** Keep pasted admin text intact; normalize only at the playback boundary. */
 export function parseYouTubeSource(input: string): YouTubeSource | null {
   const text = input.trim();
+  if (!text) return null;
+  if (videoIdRegex.test(text)) return { kind: "video", id: text, videoId: text };
   if (playlistId.test(text)) return { kind: "playlist", id: text };
-  if (videoId.test(text)) return { kind: "video", id: text };
+
   const urlText = /^https?:\/\//i.test(text) ? text : `https://${text}`;
   try {
     const url = new URL(urlText);
-    if (!/^(?:(?:www|m|music)\.)?youtube\.com$|^(?:www\.)?youtu\.be$|^(?:www\.)?youtube-nocookie\.com$/i.test(url.hostname)) return null;
-    // A watch URL with a list parameter represents the entire queue, not just v.
+    if (!/^(?:(?:www|m|music)\.)?youtube\.com$|^(?:www\.)?youtu\.be$|^(?:www\.)?youtube-nocookie\.com$/i.test(url.hostname)) {
+      return null;
+    }
+
     const list = url.searchParams.get("list");
-    if (list && playlistId.test(list)) return { kind: "playlist", id: list };
-    const id = url.searchParams.get("v") ?? url.pathname.match(/\/(?:embed\/|shorts\/|live\/)?([A-Za-z0-9_-]{11})(?:\/|$)/)?.[1];
-    return id && videoId.test(id) ? { kind: "video", id } : null;
+    const vId =
+      url.searchParams.get("v") ??
+      url.pathname.match(/\/(?:embed\/|shorts\/|live\/)?([A-Za-z0-9_-]{11})(?:\/|$)/)?.[1];
+
+    const validVideoId = vId && videoIdRegex.test(vId) ? vId : undefined;
+
+    if (list && playlistId.test(list)) {
+      return { kind: "playlist", id: list, videoId: validVideoId };
+    }
+
+    return validVideoId ? { kind: "video", id: validVideoId, videoId: validVideoId } : null;
   } catch {
     return null;
   }
@@ -28,9 +44,12 @@ export function youtubePlayerOptions(source: YouTubeSource, origin?: string) {
       autoplay: 1 as const,
       playsinline: 1 as const,
       controls: 1 as const,
+      rel: 0 as const,
       enablejsapi: 1 as const,
       ...(origin ? { origin } : {}),
-      ...(source.kind === "playlist" ? { listType: "playlist" as const, list: source.id } : {}),
+      ...(source.kind === "playlist"
+        ? { listType: "playlist" as const, list: source.id }
+        : {}),
     },
   };
 }
