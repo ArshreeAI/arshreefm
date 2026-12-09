@@ -19,30 +19,57 @@ export function parseChannelSearch(search: string): ChannelSearch {
   const parsed: ChannelSearch = {};
   for (const key of channelSearchKeys) {
     const value = params.get(key);
-    if (value !== null) parsed[key] = value;
+    if (value !== null && value.trim() !== "") {
+      parsed[key] = value.trim();
+    }
   }
   return parsed;
 }
 
 export function applyChannelLinks(channels: Channel[], search: ChannelSearch): Channel[] {
   return channels.map((channel) => {
-    const link = channel.id === "musical" ? search.bollywood ?? search.musical : search[channel.id];
-    return link === undefined ? channel : { ...channel, youtubeId: link };
+    const rawLink =
+      channel.id === "musical"
+        ? (search.bollywood || search.musical)
+        : search[channel.id];
+    const cleanLink = rawLink?.trim();
+    if (!cleanLink) return channel;
+    return { ...channel, youtubeId: cleanLink };
   });
 }
 
 export function channelLinksSearch(channels: Channel[]): ChannelSearch {
-  const search: ChannelSearch = Object.fromEntries(channels.map((channel) => [channel.id === "musical" ? "bollywood" : channel.id, channel.youtubeId]));
-  const musical = channels.find((channel) => channel.id === "musical")?.youtubeId;
-  if (musical !== undefined) search.musical = musical;
+  const search: ChannelSearch = {};
+  for (const channel of channels) {
+    const link = channel.youtubeId?.trim();
+    if (!link) continue;
+    if (channel.id === "musical") {
+      search.bollywood = link;
+      search.musical = link;
+    } else {
+      search[channel.id] = link;
+    }
+  }
   return search;
 }
 
-export function channelLinksUrl(address: string, channels: Channel[]): string {
+export function channelLinksUrl(address: string, channels: Channel[], liveMsg?: string): string {
   const url = new URL(address);
+  const existingMsg = liveMsg !== undefined ? liveMsg.trim() : (url.searchParams.get("msg") ?? "").trim();
+
+  // Clear old channel params before writing clean encoded ones
+  channelSearchKeys.forEach((k) => url.searchParams.delete(k));
+
   for (const [key, value] of Object.entries(channelLinksSearch(channels))) {
-    if (value !== undefined) url.searchParams.set(key, value);
+    if (value && value.trim() !== "") {
+      url.searchParams.set(key, value.trim());
+    }
   }
+
+  if (existingMsg) {
+    url.searchParams.set("msg", existingMsg);
+  }
+
   return url.href;
 }
 
@@ -60,12 +87,12 @@ export function replaceLiveMessageInAddress(message: string): void {
 }
 
 /** Share the public listener page even when sharing from an admin address. */
-export function listenerShareUrl(address: string, channels?: Channel[]): string {
-  const url = new URL(address);
-  url.pathname = "/";
-  url.hash = "";
+export function listenerShareUrl(address: string, channels?: Channel[], liveMsg?: string): string {
+  const baseUrl = new URL(typeof window !== "undefined" ? window.location.href : address);
+  baseUrl.pathname = "/";
+  baseUrl.hash = "";
   if (channels) {
-    return channelLinksUrl(url.href, channels);
+    return channelLinksUrl(baseUrl.href, channels, liveMsg);
   }
-  return url.href;
+  return baseUrl.href;
 }
