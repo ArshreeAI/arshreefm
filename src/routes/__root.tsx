@@ -9,14 +9,13 @@ import {
   retainSearchParams,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { FMProvider } from "../lib/fm-store";
 import { Header } from "../components/fm/Header";
 import { Player } from "../components/fm/Player";
 import { Toaster } from "../components/ui/sonner";
-import { Route as IndexRoute } from "./index";
 import {
   channelSearchValidator,
   channelSearchKeys,
@@ -27,8 +26,23 @@ import {
 } from "@/lib/channel-links";
 
 function NotFoundComponent() {
-  const HomeComponent = IndexRoute.options.component;
-  return HomeComponent ? <HomeComponent /> : null;
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.pathname !== "/") {
+      window.location.replace("/" + window.location.search);
+    }
+  }, []);
+
+  return (
+    <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
+      <p className="text-sm text-muted-foreground">Loading ArshreeFM Live...</p>
+      <a
+        href="/"
+        className="mt-4 inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-gold"
+      >
+        Open Live Radio
+      </a>
+    </div>
+  );
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
@@ -76,8 +90,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://googleapis.com" },
-      { rel: "stylesheet", href: "https://googleapis.com" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "manifest", href: "/manifest.json" },
       { rel: "apple-touch-icon", href: "/favicon.ico" },
