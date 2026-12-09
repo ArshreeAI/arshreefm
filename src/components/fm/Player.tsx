@@ -34,12 +34,19 @@ export function Player() {
   const source = parseYouTubeSource(premium?.youtubeUrl ?? channel?.youtubeId ?? "");
   const useYouTube = source !== null;
   const src = track?.url ?? (channel && !useYouTube ? channel.mp3Url : "");
-  const title = premium?.title ?? track?.title ?? (channel ? `${channel.name} Live` : "Choose a channel to tune in");
+  const title = premium?.title ?? track?.title ?? (channel ? `${channel.name} Live` : "Tap Play to tune in");
   const sub =
     premium?.artist ??
     track?.artist ??
     (channel ? (useYouTube ? "Streaming via YouTube" : channel.tagline) : "ArshreeFM");
   const sessionKey = `${channel?.id ?? track?.id ?? premium?.id ?? "idle"}:${source?.kind ?? "audio"}:${source?.id ?? src}:${source?.videoId ?? ""}`;
+
+  const handleStartDefault = () => {
+    const firstWithLink = channels.find((c) => c.youtubeId.trim() !== "") ?? channels[0];
+    if (firstWithLink) {
+      setNowPlaying({ kind: "channel", channelId: firstWithLink.id });
+    }
+  };
 
   return (
     <PlaybackSession
@@ -48,6 +55,7 @@ export function Player() {
       src={src}
       title={title}
       sub={sub}
+      onStartDefault={handleStartDefault}
       onStop={nowPlaying ? () => setNowPlaying(null) : undefined}
     />
   );
@@ -58,12 +66,14 @@ function PlaybackSession({
   src,
   title,
   sub,
+  onStartDefault,
   onStop,
 }: {
   source: YouTubeSource | null;
   src: string;
   title: string;
   sub: string;
+  onStartDefault: () => void;
   onStop: (() => void) | undefined;
 }) {
   const audio = useRef<HTMLAudioElement>(null);
@@ -108,6 +118,12 @@ function PlaybackSession({
   };
 
   const toggle = () => {
+    // If nothing is selected yet, start the first active channel
+    if (!source && !src) {
+      onStartDefault();
+      return;
+    }
+
     if (source) {
       if (playing) {
         sendYouTubeCommand("pauseVideo");
@@ -118,6 +134,7 @@ function PlaybackSession({
       }
       return;
     }
+
     const a = audio.current;
     if (!a || !src) return;
     if (a.paused) {
@@ -179,9 +196,8 @@ function PlaybackSession({
         <Button
           size="icon"
           onClick={toggle}
-          disabled={!source && !src}
           aria-label={playing ? "Pause" : "Play"}
-          className="h-11 w-11 rounded-full shadow-gold disabled:opacity-40"
+          className="h-11 w-11 rounded-full shadow-gold"
         >
           {playing ? <Pause className="h-5 w-5" /> : <Play className="ml-0.5 h-5 w-5" />}
         </Button>
