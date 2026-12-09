@@ -1,5 +1,11 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { applyChannelLinks, type ChannelSearch } from "@/lib/channel-links";
+import {
+  applyChannelLinks,
+  parseChannelSearch,
+  replaceChannelLinksInAddress,
+  replaceLiveMessageInAddress,
+  type ChannelSearch,
+} from "@/lib/channel-links";
 
 export type ChannelId = "devotional" | "musical" | "inspirational";
 export type Channel = { id: ChannelId; name: string; tagline: string; youtubeId: string; mp3Url: string };
@@ -20,7 +26,7 @@ type State = {
   unlocked: string[]; visitors: number;
 };
 
-const sh = (n: number) => `https://www.soundhelix.com/examples/mp3/SoundHelix-Song-${n}.mp3`;
+const sh = (n: number) => `https://soundhelix.com{n}.mp3`;
 
 const initial: State = {
   channels: [
@@ -56,32 +62,58 @@ type Ctx = State & {
 const FMContext = createContext<Ctx | null>(null);
 const KEY = "arshreefm-state-v1";
 
-export function FMProvider({ children, channelSearch, onChannelLinksChange }: {
+export function FMProvider({ children, channelSearch, onChannelLinksChange, onLiveMessageChange }: {
   children: ReactNode;
   channelSearch?: ChannelSearch;
   onChannelLinksChange?: (channels: Channel[]) => void;
   onLiveMessageChange?: (message: string) => void;
 }) {
-  const [state, setState] = useState<State>(() => ({ ...initial, channels: applyChannelLinks(initial.channels, channelSearch ?? {}) }));
+  const getActiveSearch = (): ChannelSearch => {
+    const windowSearch = typeof window !== "undefined" ? parseChannelSearch(window.location.search) : {};
+    return { ...windowSearch, ...(channelSearch ?? {}) };
+  };
+
+  const [state, setState] = useState<State>(() => ({
+    ...initial,
+    channels: applyChannelLinks(initial.channels, getActiveSearch()),
+  }));
   const [nowPlaying, setNowPlaying] = useState<NowPlaying>(null);
-  const [liveMessage, setLiveMessageState] = useState(channelSearch?.msg ?? "");
+  const [liveMessage, setLiveMessageState] = useState(() => getActiveSearch().msg ?? "");
   const loaded = useRef(false);
 
   useEffect(() => {
+    const urlSearch = getActiveSearch();
     try {
       const raw = localStorage.getItem(KEY);
       const saved = raw ? (JSON.parse(raw) as Partial<State>) : {};
-      setState((s) => ({ ...s, ...saved, channels: applyChannelLinks(saved.channels ?? s.channels, channelSearch ?? {}), visitors: (saved.visitors ?? 0) + 1 }));
-    } catch { /* ignore */ }
+      const mergedChannels = applyChannelLinks(saved.channels ?? initial.channels, urlSearch);
+      setState((s) => ({
+        ...s,
+        ...saved,
+        channels: mergedChannels,
+        visitors: (saved.visitors ?? 0) + 1,
+      }));
+      replaceChannelLinksInAddress(mergedChannels);
+      if (urlSearch.msg) {
+        setLiveMessageState(urlSearch.msg);
+        replaceLiveMessageInAddress(urlSearch.msg);
+      }
+    } catch {
+      /* ignore */
+    }
     loaded.current = true;
   }, []);
 
   useEffect(() => {
-    if (channelSearch) setState((s) => ({ ...s, channels: applyChannelLinks(s.channels, channelSearch) }));
+    if (channelSearch) {
+      setState((s) => ({ ...s, channels: applyChannelLinks(s.channels, channelSearch) }));
+    }
   }, [channelSearch]);
 
   useEffect(() => {
-    setLiveMessageState(channelSearch?.msg ?? "");
+    if (channelSearch?.msg !== undefined) {
+      setLiveMessageState(channelSearch.msg);
+    }
   }, [channelSearch?.msg]);
 
   useEffect(() => {
@@ -89,28 +121,48 @@ export function FMProvider({ children, channelSearch, onChannelLinksChange }: {
   }, [state]);
 
   const value: Ctx = {
-    ...state, nowPlaying, setNowPlaying, liveMessage,
+    ...state,
+    nowPlaying,
+    setNowPlaying,
+    liveMessage,
     setLiveMessage: (message) => {
       const cleanMessage = message.trim();
       setLiveMessageState(cleanMessage);
+      replaceLiveMessageInAddress(cleanMessage);
       onLiveMessageChange?.(cleanMessage);
     },
     updateChannel: (id, patch) => {
-      const channels = state.channels.map((c) => c.id === id ? { ...c, ...patch } : c);
+      const channels = state.channels.map((c) => (c.id === id ? { ...c, ...patch } : c));
       setState((s) => ({ ...s, channels }));
-      if (patch.youtubeId !== undefined) onChannelLinksChange?.(channels);
+      if (patch.youtubeId !== undefined) {
+        replaceChannelLinksInAddress(channels);
+        onChannelLinksChange?.(channels);
+      }
     },
-    addDedication: (d) => setState((s) => ({ ...s, dedications: [{ ...d, id: crypto.randomUUID(), status: "Pending", createdAt: Date.now() }, ...s.dedications] })),
-    setDedicationStatus: (id, status) => setState((s) => ({ ...s, dedications: s.dedications.map((d) => (d.id === id ? { ...d, status } : d)) })),
-    recordPayment: (trackId, amount, method, title) => setState((s) => {
-      const t = title ? { title } : s.tracks.find((x) => x.id === trackId);
-      return {
+    addDedication: (d) =>
+      setState((s) => ({
         ...s,
-        unlocked: s.unlocked.includes(trackId) ? s.unlocked : [...s.unlocked, trackId],
-        payments: [{ id: crypto.randomUUID(), trackId, trackTitle: t?.title ?? trackId, amount, method, createdAt: Date.now() }, ...s.payments],
-      };
-    }),
+        dedications: [{ ...d, id: crypto.randomUUID(), status: "Pending", createdAt: Date.now() }, ...s.dedications],
+      })),
+    setDedicationStatus: (id, status) =>
+      setState((s) => ({
+        ...s,
+        dedications: s.dedications.map((d) => (d.id === id ? { ...d, status } : d)),
+      })),
+    recordPayment: (trackId, amount, method, title) =>
+      setState((s) => {
+        const t = title ? { title } : s.tracks.find((x) => x.id === trackId);
+        return {
+          ...s,
+          unlocked: s.unlocked.includes(trackId) ? s.unlocked : [...s.unlocked, trackId],
+          payments: [
+            { id: crypto.randomUUID(), trackId, trackTitle: t?.title ?? trackId, amount, method, createdAt: Date.now() },
+            ...s.payments,
+          ],
+        };
+      }),
   };
+
   return <FMContext.Provider value={value}>{children}</FMContext.Provider>;
 }
 
@@ -120,4 +172,5 @@ export function useFM() {
   return c;
 }
 
-export const inr = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
+export const inr = (n: number) =>
+  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
