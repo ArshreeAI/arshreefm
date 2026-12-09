@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  Link,
   createRootRouteWithContext,
   useRouter,
   useNavigate,
@@ -17,6 +16,7 @@ import { FMProvider } from "../lib/fm-store";
 import { Header } from "../components/fm/Header";
 import { Player } from "../components/fm/Player";
 import { Toaster } from "../components/ui/sonner";
+import { Route as IndexRoute } from "./index";
 import {
   channelSearchValidator,
   channelSearchKeys,
@@ -27,16 +27,8 @@ import {
 } from "@/lib/channel-links";
 
 function NotFoundComponent() {
-  return (
-    <div className="flex min-h-[50vh] items-center justify-center px-4 text-center">
-      <div>
-        <p className="text-sm text-muted-foreground">Redirecting to ArshreeFM Live...</p>
-        <Link to="/" className="mt-3 inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
-          Open Live Radio
-        </Link>
-      </div>
-    </div>
-  );
+  const HomeComponent = IndexRoute.options.component;
+  return HomeComponent ? <HomeComponent /> : null;
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
