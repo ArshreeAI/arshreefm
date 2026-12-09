@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  Link,
+  Navigate,
   createRootRouteWithContext,
   useRouter,
   useNavigate,
@@ -10,44 +10,29 @@ import {
   retainSearchParams,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FMProvider } from "../lib/fm-store";
 import { Header } from "../components/fm/Header";
 import { Player } from "../components/fm/Player";
 import { Toaster } from "../components/ui/sonner";
-import { channelSearchValidator, channelSearchKeys, channelLinksSearch, parseChannelSearch, replaceChannelLinksInAddress, replaceLiveMessageInAddress } from "@/lib/channel-links";
+import {
+  channelSearchValidator,
+  channelSearchKeys,
+  channelLinksSearch,
+  parseChannelSearch,
+  replaceChannelLinksInAddress,
+  replaceLiveMessageInAddress,
+} from "@/lib/channel-links";
 
 function NotFoundComponent() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
+  return <Navigate to="/" replace />;
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -132,25 +117,32 @@ function RootComponent() {
   const search = Route.useSearch();
   const navigate = useNavigate();
   const channelSearch = useMemo(
-    () => typeof window === "undefined" ? search : parseChannelSearch(window.location.search),
+    () => (typeof window === "undefined" ? search : parseChannelSearch(window.location.search)),
     [search],
   );
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <FMProvider channelSearch={channelSearch} onChannelLinksChange={(channels) => {
-        replaceChannelLinksInAddress(channels);
-        void navigate({ to: ".", search: (prev) => ({ ...prev, ...channelLinksSearch(channels) }), replace: true });
-      }} onLiveMessageChange={(message) => {
-        replaceLiveMessageInAddress(message);
-        void navigate({ to: ".", search: (prev) => {
-          const next = { ...prev };
-          if (message) next.msg = message;
-          else delete next.msg;
-          return next;
-        }, replace: true });
-      }}>
+      <FMProvider
+        channelSearch={channelSearch}
+        onChannelLinksChange={(channels) => {
+          replaceChannelLinksInAddress(channels);
+          void navigate({ to: ".", search: (prev) => ({ ...prev, ...channelLinksSearch(channels) }), replace: true });
+        }}
+        onLiveMessageChange={(message) => {
+          replaceLiveMessageInAddress(message);
+          void navigate({
+            to: ".",
+            search: (prev) => {
+              const next = { ...prev };
+              if (message) next.msg = message;
+              else delete next.msg;
+              return next;
+            },
+            replace: true,
+          });
+        }}
+      >
         <Header />
         <Outlet />
         <Player />
