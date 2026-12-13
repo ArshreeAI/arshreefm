@@ -188,4 +188,14 @@ function Dedications() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm">
           <div className="relative w-full max-w-sm rounded-2xl border bg-card p-6 text-center shadow-gold">
             <button onClick={() => setOk(false)} aria-label="Close" className="absolute right-3 top-3 text-muted-foreground"><X className="h-5 w-5" /></button>
-            <CheckCircle2 className="mx-auto h-14 w-14 text-success" />
+                        <CheckCircle2 className="mx-auto h-14 w-14 text-success" />
+            <span className="mt-3 block text-lg font-bold">Dedication Sent!</span>
+            <span className="mt-1 block text-sm text-muted-foreground">Thank you! We will play your request on air soon.</span>
+          </div>
+        </div>
+      )}
+      {confetti && <ConfettiBurst />}
+    </section>
+  );
+}
+
