@@ -9,7 +9,7 @@ import {
   retainSearchParams,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { FMProvider } from "../lib/fm-store";
@@ -26,15 +26,9 @@ import {
 } from "@/lib/channel-links";
 
 function NotFoundComponent() {
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.location.pathname !== "/") {
-      window.location.replace("/" + window.location.search);
-    }
-  }, []);
-
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
-      <p className="text-sm text-muted-foreground">Loading ArshreeFM Live...</p>
+      <p className="text-sm text-muted-foreground">Tap below to open ArshreeFM Live</p>
       <a
         href="/"
         className="mt-4 inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-gold"
