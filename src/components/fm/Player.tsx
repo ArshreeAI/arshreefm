@@ -5,12 +5,11 @@ import { Button } from "@/components/ui/button";
 import { parseYouTubeSource, type YouTubeSource } from "@/lib/youtube-source";
 
 function buildYouTubeEmbedSrc(source: YouTubeSource, origin: string): string {
-  const base = "https://youtube.com" + "/embed/";
+  const base = "https://youtube.com";
   const params = new URLSearchParams({
     autoplay: "1",
     playsinline: "1",
     rel: "0",
-    modestbranding: "1",
     enablejsapi: "1",
   });
   if (origin) params.set("origin", origin);
@@ -19,10 +18,14 @@ function buildYouTubeEmbedSrc(source: YouTubeSource, origin: string): string {
     params.set("listType", "playlist");
     params.set("list", source.id);
     if (source.videoId) {
-      return `${base}${source.videoId}?${params.toString()}`;
+      return `${base}/${source.videoId}?${params.toString()}`;
     }
-    return `${base}videoseries?${params.toString()}`;
+    return `${base}?${params.toString()}`;
   }
+
+  return `${base}/${source.id}?${params.toString()}`;
+}
+
 
   return `${base}${source.id}?${params.toString()}`;
 }
