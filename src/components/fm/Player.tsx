@@ -26,10 +26,6 @@ function buildYouTubeEmbedSrc(source: YouTubeSource, origin: string): string {
   return `${base}/${source.id}?${params.toString()}`;
 }
 
-
-  return `${base}${source.id}?${params.toString()}`;
-}
-
 export function Player() {
   const { nowPlaying, channels, tracks, setNowPlaying } = useFM();
   const channel = nowPlaying?.kind === "channel" ? channels.find((c) => c.id === nowPlaying.channelId) : undefined;
