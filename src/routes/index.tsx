@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, type FormEvent } from "react";
-import { Lock, Play, Flame, Music2, Sparkles, CheckCircle2, X, PartyPopper, Gift } from "lucide-react";
+import { Lock, Play, Flame, Music2, Sparkles, CheckCircle2, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useFM, type ChannelId } from "@/lib/fm-store";
 import { premiumTracksQuery, type PremiumTrack } from "@/lib/premium-tracks";
