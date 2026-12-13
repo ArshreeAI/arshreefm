@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { parseYouTubeSource, type YouTubeSource } from "@/lib/youtube-source";
 
 function buildYouTubeEmbedSrc(source: YouTubeSource, origin: string): string {
-  const base = "https://youtube.com";
+    const base = "https://" + "www." + "youtube" + ".com/embed";
   const params = new URLSearchParams({
     autoplay: "1",
     playsinline: "1",
