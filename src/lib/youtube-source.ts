@@ -11,7 +11,7 @@ const videoIdRegex = /^[A-Za-z0-9_-]{11}$/;
 export function parseYouTubeSource(input: string): YouTubeSource | null {
   const text = input.trim();
   if (!text) return null;
-  if (videoIdRegex.test(text)) return { kind: "video", id: text, videoId: text };
+  if (videoIdRegex.test(text)) return { kind: "video", id: text };
   if (playlistId.test(text)) return { kind: "playlist", id: text };
 
   const urlText = /^https?:\/\//i.test(text) ? text : `https://${text}`;
@@ -52,4 +52,16 @@ export function youtubePlayerOptions(source: YouTubeSource, origin?: string) {
         : {}),
     },
   };
+}
+
+export function youtubeEmbedUrl(source: YouTubeSource, origin?: string): string {
+  const playerVars = youtubePlayerOptions(source, origin).playerVars;
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(playerVars)) {
+    params.set(key, String(value));
+  }
+
+  const videoId = source.kind === "playlist" ? source.videoId : source.id;
+  const path = videoId ? `/${videoId}` : "";
+  return `https://www.youtube.com/embed${path}?${params.toString()}`;
 }

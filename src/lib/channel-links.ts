@@ -30,11 +30,10 @@ export function applyChannelLinks(channels: Channel[], search: ChannelSearch): C
   return channels.map((channel) => {
     const rawLink =
       channel.id === "musical"
-        ? (search.bollywood || search.musical)
+        ? (search.bollywood !== undefined ? search.bollywood : search.musical)
         : search[channel.id];
-    const cleanLink = rawLink?.trim();
-    if (!cleanLink) return channel;
-    return { ...channel, youtubeId: cleanLink };
+    if (rawLink === undefined) return channel;
+    return { ...channel, youtubeId: rawLink.trim() };
   });
 }
 

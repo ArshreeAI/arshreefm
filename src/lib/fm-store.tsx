@@ -31,7 +31,6 @@ const initial: State = {
     { id: "devotional", name: "Devotional", tagline: "Bhajans, aartis & mantras", youtubeId: "PLYA2BGzDqSpU", mp3Url: sh(1) },
     { id: "musical", name: "Musical", tagline: "Melodies around the clock", youtubeId: "PLq-VqmVIEH9z6KBLI33JX-JC6yIDomo9J", mp3Url: sh(2) },
     { id: "inspirational", name: "Inspirational", tagline: "Stories that lift you up", youtubeId: "", mp3Url: sh(3) },
-  ],
 
   ],
   tracks: [

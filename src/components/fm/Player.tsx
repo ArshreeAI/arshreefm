@@ -2,29 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play, Radio, Square } from "lucide-react";
 import { useFM } from "@/lib/fm-store";
 import { Button } from "@/components/ui/button";
-import { parseYouTubeSource, type YouTubeSource } from "@/lib/youtube-source";
-
-function buildYouTubeEmbedSrc(source: YouTubeSource, origin: string): string {
-    const base = "https://" + "www." + "youtube" + ".com/embed";
-  const params = new URLSearchParams({
-    autoplay: "1",
-    playsinline: "1",
-    rel: "0",
-    enablejsapi: "1",
-  });
-  if (origin) params.set("origin", origin);
-
-  if (source.kind === "playlist") {
-    params.set("listType", "playlist");
-    params.set("list", source.id);
-    if (source.videoId) {
-      return `${base}/${source.videoId}?${params.toString()}`;
-    }
-    return `${base}?${params.toString()}`;
-  }
-
-  return `${base}/${source.id}?${params.toString()}`;
-}
+import { parseYouTubeSource, youtubeEmbedUrl, type YouTubeSource } from "@/lib/youtube-source";
 
 export function Player() {
   const { nowPlaying, channels, tracks, setNowPlaying } = useFM();
@@ -111,10 +89,17 @@ function PlaybackSession({
     };
   }, [src, source]);
 
-  const sendYouTubeCommand = (func: "playVideo" | "pauseVideo") => {
+  const sendYouTubeCommand = (func: "playVideo" | "pauseVideo" | "unMute" | "setVolume", args: (string | number)[] = []) => {
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
-    win.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*");
+    win.postMessage(JSON.stringify({ event: "command", func, args }), "*");
+  };
+
+  const startYouTubePlayback = () => {
+    sendYouTubeCommand("unMute");
+    sendYouTubeCommand("setVolume", [100]);
+    sendYouTubeCommand("playVideo");
+    setPlaying(true);
   };
 
   const toggle = () => {
@@ -128,8 +113,7 @@ function PlaybackSession({
         sendYouTubeCommand("pauseVideo");
         setPlaying(false);
       } else {
-        sendYouTubeCommand("playVideo");
-        setPlaying(true);
+        startYouTubePlayback();
       }
       return;
     }
@@ -146,7 +130,7 @@ function PlaybackSession({
     }
   };
 
-  const embedSrc = source && origin ? buildYouTubeEmbedSrc(source, origin) : "";
+  const embedSrc = source && origin ? youtubeEmbedUrl(source, origin) : "";
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 backdrop-blur">
@@ -184,6 +168,7 @@ function PlaybackSession({
               title="YouTube stream"
               className="h-full w-full border-0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              onLoad={startYouTubePlayback}
               allowFullScreen
             />
           </div>

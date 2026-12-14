@@ -124,7 +124,18 @@ function RootComponent() {
         channelSearch={channelSearch}
         onChannelLinksChange={(channels) => {
           replaceChannelLinksInAddress(channels);
-          void navigate({ to: ".", search: (prev) => ({ ...prev, ...channelLinksSearch(channels) }), replace: true });
+          void navigate({
+            to: ".",
+            search: (prev) => {
+              const next = { ...prev };
+              delete next.devotional;
+              delete next.bollywood;
+              delete next.musical;
+              delete next.inspirational;
+              return { ...next, ...channelLinksSearch(channels) };
+            },
+            replace: true,
+          });
         }}
         onLiveMessageChange={(message) => {
           replaceLiveMessageInAddress(message);
