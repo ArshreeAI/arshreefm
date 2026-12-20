@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 async function shareApp() {
-  const url = window.location.href;
+  const url = window.location.origin;
   const data = { title: "ArshreeFM", text: "Listen to ArshreeFM — devotional, musical & inspirational live radio!", url };
   if (navigator.share) {
     try {
