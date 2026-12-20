@@ -2,8 +2,6 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import {
   applyChannelLinks,
   parseChannelSearch,
-  replaceChannelLinksInAddress,
-  replaceLiveMessageInAddress,
   type ChannelSearch,
 } from "@/lib/channel-links";
 
@@ -93,10 +91,11 @@ export function FMProvider({ children, channelSearch, onChannelLinksChange, onLi
         channels: mergedChannels,
         visitors: (saved.visitors ?? 0) + 1,
       }));
-      replaceChannelLinksInAddress(mergedChannels);
       if (urlSearch.msg) {
         setLiveMessageState(urlSearch.msg);
-        replaceLiveMessageInAddress(urlSearch.msg);
+      }
+      if (typeof window !== "undefined" && window.location.search) {
+        window.history.replaceState({}, "", window.location.pathname);
       }
     } catch {
       /* ignore */
@@ -128,14 +127,12 @@ export function FMProvider({ children, channelSearch, onChannelLinksChange, onLi
     setLiveMessage: (message) => {
       const cleanMessage = message.trim();
       setLiveMessageState(cleanMessage);
-      replaceLiveMessageInAddress(cleanMessage);
       onLiveMessageChange?.(cleanMessage);
     },
     updateChannel: (id, patch) => {
       const channels = state.channels.map((c) => (c.id === id ? { ...c, ...patch } : c));
       setState((s) => ({ ...s, channels }));
       if (patch.youtubeId !== undefined) {
-        replaceChannelLinksInAddress(channels);
         onChannelLinksChange?.(channels);
       }
     },
