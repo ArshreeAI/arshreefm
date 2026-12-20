@@ -30,7 +30,7 @@ const initial: State = {
   channels: [
     { id: "devotional", name: "Devotional", tagline: "Bhajans, aartis & mantras", youtubeId: "PLYA2BGzDqSpU", mp3Url: sh(1) },
     { id: "musical", name: "Musical", tagline: "Melodies around the clock", youtubeId: "PLq-VqmVIEH9z6KBLI33JX-JC6yIDomo9J", mp3Url: sh(2) },
-    { id: "inspirational", name: "Inspirational", tagline: "Stories that lift you up", youtubeId: "", mp3Url: sh(3) },
+    { id: "inspirational", name: "Love Songs", tagline: "Romantic melodies & soulful hits", youtubeId: "PLM0lRiEYSBVg", mp3Url: sh(3) },
   ],
   tracks: [
     { id: "t1", title: "Morning Raga", artist: "Arshree Ensemble", url: sh(4), premium: false },
@@ -58,7 +58,7 @@ type Ctx = State & {
 };
 
 const FMContext = createContext<Ctx | null>(null);
-const KEY = "arshreefm-state-v1";
+const KEY = "arshreefm-state-v4";
 
 export function FMProvider({ children, channelSearch, onChannelLinksChange, onLiveMessageChange }: {
   children: ReactNode;
