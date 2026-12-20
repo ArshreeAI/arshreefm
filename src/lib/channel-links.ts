@@ -1,6 +1,7 @@
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import type { Channel } from "@/lib/fm-store";
+import { parseYouTubeSource } from "@/lib/youtube-source";
 
 const schema = z.object({
   devotional: fallback(z.string(), "").optional(),
@@ -14,13 +15,36 @@ export const channelSearchValidator = zodValidator(schema);
 export type ChannelSearch = z.infer<typeof schema>;
 export const channelSearchKeys = ["devotional", "bollywood", "inspirational", "musical", "msg"] as const;
 
+function compactYouTubeParam(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  const parsed = parseYouTubeSource(trimmed);
+  if (!parsed) return trimmed;
+  // Save only the short ID (or v:list) instead of the entire https://youtube.com... URL
+  if (parsed.kind === "playlist" && parsed.videoId) {
+    return `${parsed.videoId}:${parsed.id}`;
+  }
+  return parsed.id;
+}
+
+function expandYouTubeParam(param: string): string {
+  const trimmed = param.trim();
+  if (!trimmed) return "";
+  // Expand "videoId:playlistId" back into a clean watch+list URL
+  if (trimmed.includes(":") && !trimmed.startsWith("http")) {
+    const [v, list] = trimmed.split(":");
+    return `https://youtube.com{v}&list=${list}`;
+  }
+  return trimmed;
+}
+
 export function parseChannelSearch(search: string): ChannelSearch {
   const params = new URLSearchParams(search);
   const parsed: ChannelSearch = {};
   for (const key of channelSearchKeys) {
     const value = params.get(key);
     if (value !== null && value.trim() !== "") {
-      parsed[key] = value.trim();
+      parsed[key] = key === "msg" ? value.trim() : expandYouTubeParam(value);
     }
   }
   return parsed;
@@ -28,26 +52,20 @@ export function parseChannelSearch(search: string): ChannelSearch {
 
 export function applyChannelLinks(channels: Channel[], search: ChannelSearch): Channel[] {
   return channels.map((channel) => {
-    const rawLink =
-      channel.id === "musical"
-        ? (search.bollywood !== undefined ? search.bollywood : search.musical)
-        : search[channel.id];
-    if (rawLink === undefined) return channel;
-    return { ...channel, youtubeId: rawLink.trim() };
+    const rawLink = channel.id === "musical" ? (search.bollywood || search.musical) : search[channel.id];
+    const cleanLink = rawLink ? expandYouTubeParam(rawLink) : "";
+    if (!cleanLink) return channel;
+    return { ...channel, youtubeId: cleanLink };
   });
 }
 
 export function channelLinksSearch(channels: Channel[]): ChannelSearch {
   const search: ChannelSearch = {};
   for (const channel of channels) {
-    const link = channel.youtubeId?.trim();
-    if (!link) continue;
-    if (channel.id === "musical") {
-      search.bollywood = link;
-      search.musical = link;
-    } else {
-      search[channel.id] = link;
-    }
+    const compact = compactYouTubeParam(channel.youtubeId ?? "");
+    if (!compact) continue;
+    const key = channel.id === "musical" ? "bollywood" : channel.id;
+    search[key] = compact;
   }
   return search;
 }
@@ -56,7 +74,6 @@ export function channelLinksUrl(address: string, channels: Channel[], liveMsg?: 
   const url = new URL(address);
   const existingMsg = liveMsg !== undefined ? liveMsg.trim() : (url.searchParams.get("msg") ?? "").trim();
 
-  // Clear old channel params before writing clean encoded ones
   channelSearchKeys.forEach((k) => url.searchParams.delete(k));
 
   for (const [key, value] of Object.entries(channelLinksSearch(channels))) {
@@ -85,7 +102,7 @@ export function replaceLiveMessageInAddress(message: string): void {
   window.history.replaceState(window.history.state, "", url.href);
 }
 
-/** Share the public listener page even when sharing from an admin address. */
+/** Share the public listener page with clean, short query parameters. */
 export function listenerShareUrl(address: string, channels?: Channel[], liveMsg?: string): string {
   const baseUrl = new URL(typeof window !== "undefined" ? window.location.href : address);
   baseUrl.pathname = "/";
